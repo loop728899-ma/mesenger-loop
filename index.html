@@ -13,8 +13,9 @@
       <h1>💬 Messenger Loop</h1>
       <p>Giriş kodunu gir</p>
       <input id="codeInput" type="text" maxlength="20" placeholder="Örn: 123456" />
-      <button id="loginBtn">Giriş Yap</button>
+      <button id="loginBtn" type="button">Giriş Yap</button>
       <small id="loginError"></small>
+      <a href="admin.html" class="admin-link">Yönetici Paneli</a>
     </div>
   </div>
 
@@ -39,9 +40,9 @@
           <small>çevrimiçi</small>
         </div>
       </header>
-      
+
       <div id="messages" class="messages"></div>
-      
+
       <form id="messageForm" class="message-form">
         <input id="messageInput" type="text" placeholder="Bir mesaj yazın" autocomplete="off" />
         <button type="submit" title="Gönder">
