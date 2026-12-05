@@ -10,6 +10,7 @@
   --wa-bubble-other: #fff;
   --wa-text: #111b21;
   --wa-muted: #667781;
+  --wa-danger: #d93025;
 }
 
 html, body {
@@ -31,6 +32,7 @@ html, body {
   justify-content: center;
   background: linear-gradient(135deg, #00a884, #008069);
   padding: 20px;
+  overflow-y: auto;
 }
 
 .login-box, .admin-box {
@@ -56,6 +58,7 @@ html, body {
   margin-bottom: 10px;
   font-size: 15px;
   outline: none;
+  transition: border-color .15s;
 }
 
 .login-box input:focus,
@@ -80,14 +83,16 @@ html, body {
 .admin-form button:hover,
 #adminAuth button:hover { background: var(--wa-green-dark); }
 
-.login-box button:disabled {
+.login-box button:disabled,
+.admin-form button:disabled,
+#adminAuth button:disabled {
   background: #9ad6c8;
   cursor: not-allowed;
 }
 
 #loginError, #authError {
   display: block;
-  color: #d93025;
+  color: var(--wa-danger);
   margin-top: 8px;
   font-size: 13px;
   min-height: 16px;
@@ -101,41 +106,89 @@ html, body {
   text-decoration: underline;
 }
 
-/* ---------- YÖNETİCİ PANELİ EKSTRALARI ---------- */
-.admin-form { display: flex; gap: 8px; margin-bottom: 20px; }
-.admin-form input { margin-bottom: 0; }
-.admin-form button { width: auto; padding: 0 20px; }
+/* ---------- YÖNETİCİ PANELİ ---------- */
+.admin-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: stretch;
+}
+
+.admin-form input {
+  margin-bottom: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-form button {
+  width: auto;
+  min-width: 90px;
+  padding: 0 20px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.admin-msg {
+  display: block;
+  min-height: 18px;
+  font-size: 13px;
+  margin: 0 0 12px;
+  text-align: left;
+}
 
 .admin-list {
   list-style: none;
   text-align: left;
   margin-bottom: 20px;
-  max-height: 200px;
+  max-height: 240px;
   overflow-y: auto;
   border: 1px solid #eee;
   border-radius: 8px;
 }
 
 .admin-list li {
-  padding: 10px;
+  padding: 10px 12px;
   border-bottom: 1px solid #eee;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  font-size: 14px;
 }
 
 .admin-list li:last-child { border-bottom: none; }
+.admin-list li span { word-break: break-word; }
+.admin-list li b { color: var(--wa-green-dark); }
+
+.admin-list .delete-user {
+  background: var(--wa-danger);
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: background .15s;
+}
+
+.admin-list .delete-user:hover { background: #b3261e; }
+.admin-list .delete-user:disabled { background: #e6a5a1; cursor: not-allowed; }
 
 .close-btn {
   display: block;
   text-align: center;
   text-decoration: none;
-  background: #d93025;
+  background: var(--wa-danger);
   color: white;
   padding: 12px;
   border-radius: 8px;
   font-weight: bold;
+  transition: background .15s;
 }
+
+.close-btn:hover { background: #b3261e; }
 
 /* ---------- ANA UYGULAMA ---------- */
 .app {
@@ -192,6 +245,7 @@ html, body {
   height: 8px;
   background: var(--wa-green);
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .avatar {
@@ -296,7 +350,7 @@ html, body {
   position: absolute;
   top: -10px;
   right: -10px;
-  background: #d93025;
+  background: var(--wa-danger);
   color: white;
   border: none;
   border-radius: 50%;
@@ -355,4 +409,7 @@ html, body {
   .app { flex-direction: column; }
   .sidebar { display: none; }
   .chat { width: 100%; height: 100%; }
+
+  .admin-form { flex-direction: column; }
+  .admin-form button { width: 100%; padding: 12px; }
 }
