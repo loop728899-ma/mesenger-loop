@@ -7,227 +7,253 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Kullanıcı Giriş Ekranı -->
+  <!-- Giriş Ekranı -->
   <div id="loginScreen" class="login-screen">
     <div class="login-box">
       <h1>💬 Messenger Loop</h1>
       <p>Giriş kodunu gir</p>
-      <input id="codeInput" type="text" maxlength="20" placeholder="Örn: 123456" />
+      <input id="codeInput" type="text" maxlength="20" placeholder="Kodun" />
       <button id="loginBtn" type="button">Giriş Yap</button>
-      <small id="loginError"></small>
+      <small id="loginError" style="color: var(--danger); display: block; margin-top: 10px;"></small>
       <a href="admin.html" class="admin-link">Yönetici Paneli</a>
     </div>
   </div>
 
-  <!-- Sohbet Uygulaması -->
+  <!-- Ana Uygulama -->
   <div id="app" class="app hidden">
+    <!-- Sol Taraf (Kullanıcı Listesi) -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="avatar" id="meAvatar">?</div>
-        <span class="app-title" id="meRealName">...</span>
+        <span class="app-title" id="meRealName">Yükleniyor...</span>
+        <button class="settings-btn" id="themeBtn" title="Tema Değiştir">🎨</button>
       </div>
-      <div class="online-users-box">
-        <h4>Çevrimiçi Kullanıcılar</h4>
-        <ul id="onlineList" class="online-list"></ul>
-      </div>
+      <ul id="userList" class="user-list">
+        <!-- Kullanıcılar buraya gelecek -->
+      </ul>
     </aside>
 
-    <main class="chat">
-      <header class="chat-header">
-        <div class="avatar" id="chatAvatar">M</div>
-        <div class="chat-title">
-          <strong>Messenger Loop</strong>
-          <small>çevrimiçi</small>
-        </div>
-      </header>
-      
-      <div id="messages" class="messages"></div>
-      
-      <form id="messageForm" class="message-form">
-        <input id="messageInput" type="text" placeholder="Bir mesaj yazın" autocomplete="off" />
-        <button type="submit" title="Gönder">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
-        </button>
-      </form>
+    <!-- Sağ Taraf (Sohbet Ekranı) -->
+    <main class="chat" id="chatArea">
+      <!-- Sohbet seçilmediğinde -->
+      <div id="emptyChat" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted);">
+        <h1 style="font-weight: 300;">Messenger Loop</h1>
+        <p>Mesajlaşmak için soldan birini seç</p>
+      </div>
+
+      <!-- Sohbet açıldığında -->
+      <div id="activeChat" class="hidden" style="flex: 1; display: flex; flex-direction: column;">
+        <header class="chat-header">
+          <button class="back-btn" id="backBtn">←</button>
+          <div class="avatar" id="chatAvatar">?</div>
+          <div class="chat-title">
+            <strong id="chatName">İsim</strong>
+            <small id="chatPhone">Telefon</small>
+          </div>
+        </header>
+        <div id="messages" class="messages"></div>
+        <form id="messageForm" class="message-form">
+          <input id="messageInput" type="text" placeholder="Mesaj yaz..." autocomplete="off" />
+          <button type="submit">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+          </button>
+        </form>
+      </div>
     </main>
   </div>
 
-  <!-- TÜM MANTIK BURADA -->
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
     const supabaseUrl = 'https://caqmjzsalpdrdfrdqtrj.supabase.co';
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    let me = { code: "", realName: "", admin: false };
-    let myNicknames = {};
-    let onlineInterval = null;
+    let me = null;
+    let allUsers = [];
+    let activeReceiver = null; // Şu an sohbet edilen kişi
     let messagesChannel = null;
+    let currentBackground = localStorage.getItem('chat_bg') || 'default';
 
     const loginScreen = document.getElementById("loginScreen");
-    const codeInput = document.getElementById("codeInput");
-    const loginBtn = document.getElementById("loginBtn");
-    const loginError = document.getElementById("loginError");
     const appEl = document.getElementById("app");
-    const meAvatar = document.getElementById("meAvatar");
-    const meRealName = document.getElementById("meRealName");
-    const messagesEl = document.getElementById("messages");
-    const formEl = document.getElementById("messageForm");
-    const inputEl = document.getElementById("messageInput");
-    const onlineList = document.getElementById("onlineList");
-
-    // --- GİRİŞ YAPMA ---
-    loginBtn.addEventListener("click", doLogin);
-    codeInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
-
-    async function doLogin() {
-      const code = codeInput.value.trim();
-      loginError.textContent = "";
-      if (!code) { loginError.textContent = "Kod gerekli"; return; }
-
-      loginBtn.disabled = true;
-      loginBtn.textContent = "Giriş yapılıyor...";
-
-      try {
-        const { data: userData, error } = await supabase.from('users').select('*').eq('code', code).single();
-        
-        if (error || !userData) {
-          loginError.textContent = "Geçersiz giriş kodu!";
-          loginBtn.disabled = false;
-          loginBtn.textContent = "Giriş Yap";
-          return;
-        }
-
-        me = { code: code, realName: userData.real_name, admin: userData.is_admin || false };
-        myNicknames = JSON.parse(localStorage.getItem(`nicknames_${code}`)) || {};
-
-        loginScreen.classList.add("hidden");
-        appEl.classList.remove("hidden");
-
-        meAvatar.textContent = me.realName.charAt(0).toUpperCase();
-        meRealName.textContent = me.realName;
-
-        // Çevrimiçi işlemleri başlat
-        setOnlineStatus();
-        onlineInterval = setInterval(setOnlineStatus, 15000);
-
-        loadMessages();
-        listenOnlineUsers();
-        listenNewMessages();
-
-        inputEl.focus();
-      } catch (err) {
-        console.error(err);
-        loginError.textContent = "Bağlantı hatası!";
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Giriş Yap";
+    
+    // Tema Rengi Değiştirme
+    function applyBackground() {
+      const messagesEl = document.getElementById("messages");
+      if (!messagesEl) return;
+      if (currentBackground === 'default') {
+        messagesEl.style.backgroundImage = "url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png')";
+      } else if (currentBackground === 'blue') {
+        messagesEl.style.backgroundImage = "none";
+        messagesEl.style.backgroundColor = "#0a192f";
+      } else if (currentBackground === 'green') {
+        messagesEl.style.backgroundImage = "none";
+        messagesEl.style.backgroundColor = "#0b2e1b";
       }
     }
 
-    // --- ÇEVRİMİÇİ KULLANICILAR ---
-    async function setOnlineStatus() {
-      if (!me.code) return;
-      await supabase.from('online_users').upsert({ 
-        code: me.code, 
-        real_name: me.realName, 
-        last_seen: new Date().toISOString() 
+    document.getElementById("themeBtn").onclick = () => {
+      if (currentBackground === 'default') currentBackground = 'blue';
+      else if (currentBackground === 'blue') currentBackground = 'green';
+      else currentBackground = 'default';
+      localStorage.setItem('chat_bg', currentBackground);
+      applyBackground();
+    };
+
+    // Giriş
+    document.getElementById("loginBtn").onclick = doLogin;
+    document.getElementById("codeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+
+    async function doLogin() {
+      const code = document.getElementById("codeInput").value.trim();
+      const err = document.getElementById("loginError");
+      err.textContent = "";
+      if (!code) { err.textContent = "Kod gerekli"; return; }
+
+      document.getElementById("loginBtn").textContent = "Giriş yapılıyor...";
+
+      const { data: userData } = await supabase.from('users').select('*').eq('code', code).single();
+      if (!userData) { err.textContent = "Geçersiz kod!"; document.getElementById("loginBtn").textContent = "Giriş Yap"; return; }
+
+      me = userData;
+      loginScreen.classList.add("hidden");
+      appEl.classList.remove("hidden");
+      
+      document.getElementById("meAvatar").textContent = me.real_name.charAt(0).toUpperCase();
+      document.getElementById("meRealName").textContent = me.real_name;
+
+      applyBackground();
+      loadUsers();
+      listenRealtime();
+    }
+
+    // Diğer Kullanıcıları Yükle
+    async function loadUsers() {
+      const { data } = await supabase.from('users').select('*').neq('code', me.code).order('real_name');
+      allUsers = data || [];
+      
+      const ul = document.getElementById("userList");
+      ul.innerHTML = "";
+      allUsers.forEach(u => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="avatar">${u.real_name.charAt(0).toUpperCase()}</div>
+          <div class="info">
+            <strong>${u.real_name}</strong>
+            <div style="font-size:12px; color:var(--text-muted);">${u.phone || 'Numara yok'}</div>
+          </div>
+        `;
+        li.onclick = () => openChat(u);
+        ul.appendChild(li);
       });
     }
 
-    async function listenOnlineUsers() {
-      const fetchOnline = async () => {
-        const timeLimit = new Date(Date.now() - 30000).toISOString();
-        const { data } = await supabase.from('online_users').select('*').gt('last_seen', timeLimit);
-        
-        onlineList.innerHTML = "";
-        if (data) {
-          data.forEach(user => {
-            const li = document.createElement("li");
-            const displayName = myNicknames[user.real_name] || user.real_name;
-            li.textContent = displayName;
-            if (user.code === me.code) li.style.fontWeight = "bold";
-            onlineList.appendChild(li);
-          });
-        }
-      };
-      fetchOnline();
-      setInterval(fetchOnline, 10000);
+    // Sohbet Aç
+    function openChat(user) {
+      activeReceiver = user;
+      document.getElementById("emptyChat").classList.add("hidden");
+      document.getElementById("activeChat").classList.remove("hidden");
+      appEl.classList.add("chat-open"); // Mobilde sohbeti göster
+      
+      document.getElementById("chatAvatar").textContent = user.real_name.charAt(0).toUpperCase();
+      document.getElementById("chatName").textContent = user.real_name;
+      document.getElementById("chatPhone").textContent = user.phone || 'Gizli';
+      
+      // Seçili kullanıcıyı vurgula
+      const items = document.querySelectorAll(".user-list li");
+      items.forEach(li => li.classList.remove("active"));
+
+      loadMessages();
     }
 
-    // --- MESAJLAR ---
+    document.getElementById("backBtn").onclick = () => {
+      appEl.classList.remove("chat-open");
+      activeReceiver = null;
+      document.getElementById("activeChat").classList.add("hidden");
+      document.getElementById("emptyChat").classList.remove("hidden");
+    };
+
+    // Mesajları Yükle (Sadece benimle seçili kişi arasındakiler)
     async function loadMessages() {
-      const { data } = await supabase.from('messages').select('*').order('ts', { ascending: true });
+      if (!activeReceiver) return;
+      const messagesEl = document.getElementById("messages");
       messagesEl.innerHTML = "";
-      if (data) data.forEach(renderMessage);
+      
+      const { data } = await supabase.from('messages')
+        .select('*')
+        .or(`and(sender.eq.${me.real_name},receiver.eq.${activeReceiver.real_name}),and(sender.eq.${activeReceiver.real_name},receiver.eq.${me.real_name})`)
+        .order('ts', { ascending: true });
+
+      if (data) data.forEach(renderMsg);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function listenNewMessages() {
+    // Mesaj Dinleyicisi (Realtime)
+    function listenRealtime() {
       if (messagesChannel) supabase.removeChannel(messagesChannel);
       
-      messagesChannel = supabase.channel('public:messages')
+      messagesChannel = supabase.channel('room1')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
-          renderMessage(payload.new);
-          messagesEl.scrollTop = messagesEl.scrollHeight;
+          const m = payload.new;
+          // Gelen mesaj benimle aktif kişi arasındaysa ekrana bas
+          if (activeReceiver && 
+             ((m.sender === me.real_name && m.receiver === activeReceiver.real_name) || 
+              (m.sender === activeReceiver.real_name && m.receiver === me.real_name))) {
+            renderMsg(m);
+            document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
+          }
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, payload => {
+          const deletedId = payload.old.id;
+          const msgEl = document.querySelector(`[data-msgid="${deletedId}"]`);
+          if (msgEl) msgEl.remove();
         })
         .subscribe();
     }
 
-    function renderMessage(m) {
+    // Mesajı Ekrana Bas
+    function renderMsg(m) {
+      const messagesEl = document.getElementById("messages");
       const div = document.createElement("div");
-      const mine = m.sender === me.realName; 
+      const mine = m.sender === me.real_name; 
       div.className = "msg-container" + (mine ? " me" : "");
-
-      const time = m.ts ? new Date(m.ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+      div.dataset.msgid = m.id; // Silme işlemi için ID
       
-      let senderName = m.sender;
-      if (!mine) senderName = myNicknames[m.sender] || m.sender;
+      const time = m.ts ? new Date(m.ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
 
       div.innerHTML = `
         <div class="msg">
-          ${!mine ? `<span class="sender" data-name="${escapeHtml(m.sender)}">${escapeHtml(senderName)}</span>` : ""}
           ${escapeHtml(m.text)}
           <span class="time">${time}</span>
           <button class="delete-btn" title="Sil" type="button">✖</button>
         </div>`;
 
       const delBtn = div.querySelector(".delete-btn");
-      if (mine || me.admin) {
+      if (mine || me.is_admin) {
         delBtn.onclick = async () => {
           if (confirm("Bu mesajı silmek istediğine emin misin?")) {
             await supabase.from('messages').delete().eq('id', m.id);
-            div.remove();
           }
         };
       } else {
         delBtn.remove();
       }
-
-      const nameSpan = div.querySelector(".sender");
-      if (nameSpan) {
-        nameSpan.onclick = () => {
-          const realName = nameSpan.getAttribute("data-name");
-          const newNick = prompt(`${realName} kişisine vermek istediğin takma ad:`, myNicknames[realName] || realName);
-          if (newNick !== null && newNick.trim() !== "") {
-            myNicknames[realName] = newNick.trim();
-            localStorage.setItem(`nicknames_${me.code}`, JSON.stringify(myNicknames));
-            nameSpan.textContent = newNick.trim();
-          }
-        };
-      }
       messagesEl.appendChild(div);
     }
 
-    // --- MESAJ GÖNDERME ---
-    formEl.addEventListener("submit", async (e) => {
+    // Mesaj Gönder
+    document.getElementById("messageForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const text = inputEl.value.trim();
-      if (!text || !me.code) return;
-      
-      inputEl.value = "";
-      await supabase.from('messages').insert({ sender: me.realName, text: text });
-      inputEl.focus();
+      if (!activeReceiver) return;
+      const text = document.getElementById("messageInput").value.trim();
+      if (!text) return;
+
+      document.getElementById("messageInput").value = "";
+      await supabase.from('messages').insert({ 
+        sender: me.real_name, 
+        receiver: activeReceiver.real_name, 
+        text: text 
+      });
     });
 
     function escapeHtml(s) {
