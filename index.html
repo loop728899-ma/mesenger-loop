@@ -40,9 +40,9 @@
           <small>çevrimiçi</small>
         </div>
       </header>
-
+      
       <div id="messages" class="messages"></div>
-
+      
       <form id="messageForm" class="message-form">
         <input id="messageInput" type="text" placeholder="Bir mesaj yazın" autocomplete="off" />
         <button type="submit" title="Gönder">
@@ -52,6 +52,167 @@
     </main>
   </div>
 
-  <script type="module" src="app.js"></script>
+  <!-- APP.JS KODU BURAYA GÖMÜLDÜ -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const supabaseUrl = 'https://crkjfitybkqllulflqge.supabase.co';
+    const supabaseKey = 'sb_publishable_RO73-sMV1OPTGv0PQ_8Jzg_ql2HOfM2';
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    let me = { code: "", realName: "", admin: false };
+    let myNicknames = {};
+    let onlineInterval = null;
+
+    const loginScreen   = document.getElementById("loginScreen");
+    const codeInput     = document.getElementById("codeInput");
+    const loginBtn      = document.getElementById("loginBtn");
+    const loginError    = document.getElementById("loginError");
+    const appEl         = document.getElementById("app");
+    const meAvatar      = document.getElementById("meAvatar");
+    const meRealName    = document.getElementById("meRealName");
+    const messagesEl    = document.getElementById("messages");
+    const formEl        = document.getElementById("messageForm");
+    const inputEl       = document.getElementById("messageInput");
+    const onlineList    = document.getElementById("onlineList");
+
+    loginBtn.addEventListener("click", doLogin);
+    codeInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+
+    async function doLogin() {
+      const code = codeInput.value.trim();
+      loginError.textContent = "";
+      if (!code) { loginError.textContent = "Kod gerekli"; return; }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Giriş yapılıyor...";
+
+      try {
+        const { data: userData, error } = await supabase.from('users').select('*').eq('code', code).single();
+        if (error || !userData) {
+          loginError.textContent = "Geçersiz giriş kodu!";
+          loginBtn.disabled = false;
+          loginBtn.textContent = "Giriş Yap";
+          return;
+        }
+
+        me = { code: code, realName: userData.real_name, admin: userData.is_admin || false };
+        myNicknames = JSON.parse(localStorage.getItem(`nicknames_${code}`)) || {};
+
+        loginScreen.classList.add("hidden");
+        appEl.classList.remove("hidden");
+
+        meAvatar.textContent = me.realName.charAt(0).toUpperCase();
+        meRealName.textContent = me.realName;
+
+        setOnlineStatus();
+        onlineInterval = setInterval(setOnlineStatus, 15000);
+
+        loadMessages();
+        listenOnlineUsers();
+        listenNewMessages();
+        inputEl.focus();
+      } catch (err) {
+        console.error(err);
+        loginError.textContent = "Bağlantı hatası!";
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Giriş Yap";
+      }
+    }
+
+    async function setOnlineStatus() {
+      if (!me.code) return;
+      await supabase.from('online_users').upsert({ code: me.code, real_name: me.realName, last_seen: new Date().toISOString() });
+    }
+
+    async function listenOnlineUsers() {
+      const fetchOnline = async () => {
+        const timeLimit = new Date(Date.now() - 30000).toISOString();
+        const { data } = await supabase.from('online_users').select('*').gt('last_seen', timeLimit);
+        onlineList.innerHTML = "";
+        if (data) {
+          data.forEach(user => {
+            const li = document.createElement("li");
+            const displayName = myNicknames[user.real_name] || user.real_name;
+            li.textContent = displayName;
+            if (user.code === me.code) li.style.fontWeight = "bold";
+            onlineList.appendChild(li);
+          });
+        }
+      };
+      fetchOnline();
+      setInterval(fetchOnline, 10000);
+    }
+
+    async function loadMessages() {
+      const { data } = await supabase.from('messages').select('*').order('ts', { ascending: true });
+      messagesEl.innerHTML = "";
+      if (data) data.forEach(renderMessage);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function listenNewMessages() {
+      supabase.channel('public:messages').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+        renderMessage(payload.new);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }).subscribe();
+    }
+
+    function renderMessage(m) {
+      const div = document.createElement("div");
+      const mine = m.sender === me.realName; 
+      div.className = "msg-container" + (mine ? " me" : "");
+      const time = m.ts ? new Date(m.ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+      let senderName = m.sender;
+      if (!mine) senderName = myNicknames[m.sender] || m.sender;
+
+      div.innerHTML = `
+        <div class="msg">
+          ${!mine ? `<span class="sender" data-name="${escapeHtml(m.sender)}">${escapeHtml(senderName)}</span>` : ""}
+          ${escapeHtml(m.text)}
+          <span class="time">${time}</span>
+          <button class="delete-btn" title="Sil" type="button">✖</button>
+        </div>`;
+
+      const delBtn = div.querySelector(".delete-btn");
+      if (mine || me.admin) {
+        delBtn.onclick = async () => {
+          if (confirm("Bu mesajı silmek istediğine emin misin?")) {
+            await supabase.from('messages').delete().eq('id', m.id);
+            div.remove();
+          }
+        };
+      } else {
+        delBtn.remove();
+      }
+
+      const nameSpan = div.querySelector(".sender");
+      if (nameSpan) {
+        nameSpan.onclick = () => {
+          const realName = nameSpan.getAttribute("data-name");
+          const newNick = prompt(`${realName} kişisine vermek istediğin takma ad:`, myNicknames[realName] || realName);
+          if (newNick !== null && newNick.trim() !== "") {
+            myNicknames[realName] = newNick.trim();
+            localStorage.setItem(`nicknames_${me.code}`, JSON.stringify(myNicknames));
+            nameSpan.textContent = newNick.trim();
+          }
+        };
+      }
+      messagesEl.appendChild(div);
+    }
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text || !me.code) return;
+      inputEl.value = "";
+      await supabase.from('messages').insert({ sender: me.realName, text: text });
+      inputEl.focus();
+    });
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+  </script>
 </body>
 </html>
