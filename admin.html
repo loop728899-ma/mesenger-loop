@@ -5,32 +5,120 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Yönetici Paneli - Messenger Loop</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Sadece Admin Paneli İçin Ekstra Stiller */
+    body { overflow: auto; background: #0f0f11; }
+    .admin-layout { display: flex; height: 100vh; }
+    
+    /* Sol Menü */
+    .admin-sidebar { width: 260px; background: #161618; border-right: 1px solid #2a2a2d; display: flex; flex-direction: column; }
+    .admin-logo { padding: 20px; font-size: 20px; font-weight: bold; color: #fff; border-bottom: 1px solid #2a2a2d; display: flex; align-items: center; gap: 10px; }
+    .admin-logo span { color: #e53935; } /* Kırmızı vurgu */
+    .admin-menu { list-style: none; padding: 10px 0; }
+    .admin-menu li { padding: 15px 20px; color: #9e9ea7; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.2s; font-size: 14px; }
+    .admin-menu li:hover, .admin-menu li.active { background: #232326; color: #fff; border-left: 3px solid #e53935; }
+    .admin-menu li.logout { margin-top: auto; color: #e53935; }
+    
+    /* Sağ İçerik */
+    .admin-content { flex: 1; padding: 30px; overflow-y: auto; }
+    .admin-header { margin-bottom: 30px; }
+    .admin-header h1 { font-size: 24px; color: #fff; font-weight: 500; }
+    
+    /* Giriş Ekranı */
+    .auth-box { max-width: 400px; margin: 100px auto; background: #161618; padding: 40px; border-radius: 12px; border: 1px solid #2a2a2d; text-align: center; }
+    .auth-box h2 { color: #fff; margin-bottom: 20px; font-weight: 500; }
+    .auth-box input { width: 100%; padding: 12px; margin-bottom: 15px; background: #0f0f11; border: 1px solid #2a2a2d; border-radius: 6px; color: #fff; outline: none; }
+    .auth-box input:focus { border-color: #e53935; }
+    .auth-box button { width: 100%; padding: 12px; background: #e53935; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .auth-box button:hover { background: #d32f2f; }
+    
+    /* Kullanıcı Ekleme Formu */
+    .panel-card { background: #161618; border: 1px solid #2a2a2d; border-radius: 8px; padding: 25px; margin-bottom: 20px; }
+    .panel-card h2 { font-size: 16px; color: #fff; margin-bottom: 20px; font-weight: 500; border-bottom: 1px solid #2a2a2d; padding-bottom: 10px; }
+    .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+    .form-group { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 13px; color: #9e9ea7; }
+    .form-group input { width: 100%; padding: 10px; background: #0f0f11; border: 1px solid #2a2a2d; border-radius: 6px; color: #fff; outline: none; }
+    .form-group input:focus { border-color: #4caf50; }
+    .btn-save { background: #2e7d32; color: #fff; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
+    .btn-save:hover { background: #1b5e20; }
+
+    /* Kullanıcı Listesi Tablosu */
+    .user-table { width: 100%; border-collapse: collapse; }
+    .user-table th, .user-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #2a2a2d; font-size: 14px; }
+    .user-table th { color: #9e9ea7; font-weight: normal; }
+    .user-table td { color: #fff; }
+    .btn-delete { background: #c62828; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    .btn-delete:hover { background: #b71c1c; }
+  </style>
 </head>
 <body>
-  <div class="admin-screen">
-    <div class="admin-box">
-      <h1>Yönetici Paneli</h1>
 
-      <div id="adminAuth">
-        <p style="margin-bottom:20px; color: var(--text-muted);">Yönetici şifresini girin.</p>
-        <input id="adminPass" type="password" placeholder="Şifre" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:none; background:var(--bg-main); color:#fff;" />
-        <button id="authBtn" type="button" style="width:100%; padding:12px; background:var(--accent); color:#111; font-weight:bold; border:none; border-radius:8px; cursor:pointer;">Giriş Yap</button>
-        <small id="authError" style="color:var(--danger); display:block; margin-top:10px;"></small>
+  <!-- Giriş Ekranı -->
+  <div id="loginSection">
+    <div class="auth-box">
+      <h2>Yönetici Girişi</h2>
+      <input id="adminEmail" type="email" placeholder="Gmail Adresiniz" />
+      <input id="adminPass" type="password" placeholder="Şifre" />
+      <button id="authBtn">Giriş Yap</button>
+      <div id="authError" style="color: #e53935; margin-top: 15px; font-size: 13px;"></div>
+    </div>
+  </div>
+
+  <!-- Yönetici Paneli Layout -->
+  <div id="adminDashboard" class="admin-layout" style="display: none;">
+    <!-- Sol Menü -->
+    <div class="admin-sidebar">
+      <div class="admin-logo">
+        <span>■</span> Messenger Loop
+      </div>
+      <ul class="admin-menu">
+        <li class="active">Kullanıcı Yönetimi</li>
+        <li>Sistem Ayarları</li>
+        <li>Mesaj Denetimi</li>
+        <li class="logout" onclick="location.reload()">← Güvenli Çıkış</li>
+      </ul>
+    </div>
+
+    <!-- Sağ İçerik -->
+    <div class="admin-content">
+      <div class="admin-header">
+        <h1>Kullanıcı Yönetimi</h1>
       </div>
 
-      <div id="adminPanel" class="hidden" style="display:flex; flex-direction:column; height:100%;">
-        <p style="margin-bottom:10px; color:var(--text-muted);">Yeni Kullanıcı Ekle</p>
-        <form id="addUserForm" class="admin-form">
-          <input id="adminCode" type="text" placeholder="Giriş Kodu (Örn: ali123)" required />
-          <input id="adminName" type="text" placeholder="Gerçek İsim (Örn: Ali)" required />
-          <button id="addUserBtn" type="submit">Ekle</button>
+      <!-- Yeni Kullanıcı Ekle -->
+      <div class="panel-card">
+        <h2>Yeni Kullanıcı Ekle</h2>
+        <form id="addUserForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Giriş Kodu (Numara)</label>
+              <input id="adminCode" type="text" placeholder="Örn: 123456" required />
+            </div>
+            <div class="form-group">
+              <label>Gerçek İsim</label>
+              <input id="adminName" type="text" placeholder="Örn: Ali Yılmaz" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-save">Kaydet</button>
         </form>
-        <small id="adminMsg" style="display:block; margin-bottom:15px; font-size:13px;"></small>
-        
-        <p style="margin-bottom:10px; color:var(--text-muted);">Kayıtlı Kullanıcılar</p>
-        <ul id="adminUserList" class="admin-list"></ul>
-        
-        <a href="index.html" class="close-btn">Uygulamaya Dön</a>
+      </div>
+
+      <!-- Kullanıcı Listesi -->
+      <div class="panel-card">
+        <h2>Kayıtlı Kullanıcılar</h2>
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th>Giriş Kodu</th>
+              <th>İsim</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="userListBody">
+            <!-- JS ile doldurulacak -->
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -41,81 +129,74 @@
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const ADMIN_PASS = "admin123";
-    const adminAuth = document.getElementById("adminAuth");
-    const adminPanel = document.getElementById("adminPanel");
-    const adminMsg = document.getElementById("adminMsg");
+    // BURAYA KENDİ GMAIL VE ŞİFRENİ YAZ
+    const ADMIN_EMAIL = "senin_gmail_adresin@gmail.com"; 
+    const ADMIN_PASS = "admin123"; 
 
     document.getElementById("authBtn").onclick = () => {
-      if (document.getElementById("adminPass").value === ADMIN_PASS) {
-        adminAuth.classList.add("hidden");
-        adminPanel.classList.remove("hidden");
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      
+      // Hem Gmail hem Şifre kontrolü
+      if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("adminDashboard").style.display = "flex";
         loadUsers();
       } else {
-        document.getElementById("authError").textContent = "Hatalı şifre!";
+        document.getElementById("authError").textContent = "Hatalı Gmail veya Şifre!";
       }
     };
-
-    function showMsg(text, type="ok") {
-      adminMsg.textContent = text;
-      adminMsg.style.color = type === "ok" ? "var(--accent)" : "var(--danger)";
-      setTimeout(() => adminMsg.textContent = "", 3000);
-    }
 
     document.getElementById("addUserForm").onsubmit = async (e) => {
       e.preventDefault();
       const code = document.getElementById("adminCode").value.trim();
       const name = document.getElementById("adminName").value.trim();
 
-      if (!code || !name) return showMsg("Kod ve İsim zorunlu!", "err");
+      if (!code || !name) return alert("Lütfen tüm alanları doldurun.");
 
-      try {
-        const { data: existing } = await supabase.from('users').select('code').eq('code', code).single();
-        if (existing) return showMsg("Bu kod zaten kullanılıyor!", "err");
+      const { data: existing } = await supabase.from('users').select('code').eq('code', code).single();
+      if (existing) return alert("Bu kod zaten kullanılıyor!");
 
-        const { error } = await supabase.from('users').insert({ 
-          code: code, 
-          real_name: name, 
-          is_admin: false 
-        });
-        
-        if (error) throw error;
-
-        showMsg(`"${name}" başarıyla eklendi.`);
+      const { error } = await supabase.from('users').insert({ 
+        code: code, 
+        real_name: name, 
+        is_admin: false 
+      });
+      
+      if (error) {
+        alert("Hata: " + error.message);
+      } else {
+        alert("Kullanıcı başarıyla eklendi.");
         document.getElementById("addUserForm").reset();
         loadUsers();
-      } catch (err) {
-        showMsg("Eklenemedi: " + err.message, "err");
       }
     };
 
     async function loadUsers() {
-      const ul = document.getElementById("adminUserList");
+      const tbody = document.getElementById("userListBody");
+      tbody.innerHTML = "";
+      
       const { data } = await supabase.from('users').select('*').order('code');
-      ul.innerHTML = "";
       if (!data || data.length === 0) {
-        ul.innerHTML = `<li style="color:var(--text-muted);">Kullanıcı yok.</li>`;
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#9e9ea7;">Kullanıcı yok.</td></tr>`;
         return;
       }
       
       data.forEach(u => {
-        const li = document.createElement("li");
-        li.innerHTML = `
-          <div>
-            <strong>${u.real_name}</strong><br>
-            <small style="color:var(--text-muted);">Giriş Kodu: ${u.code}</small>
-          </div>
-          <button class="delete-user" data-code="${u.code}">Sil</button>
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${u.code}</td>
+          <td>${u.real_name}</td>
+          <td><button class="btn-delete" data-code="${u.code}">Sil</button></td>
         `;
-        ul.appendChild(li);
+        tbody.appendChild(tr);
       });
 
-      ul.querySelectorAll(".delete-user").forEach(btn => {
+      document.querySelectorAll(".btn-delete").forEach(btn => {
         btn.onclick = async () => {
           const code = btn.getAttribute("data-code");
           if (confirm(`"${code}" kodlu kullanıcıyı silmek istiyor musunuz?`)) {
             await supabase.from('users').delete().eq('code', code);
-            showMsg("Kullanıcı silindi.");
             loadUsers();
           }
         };
