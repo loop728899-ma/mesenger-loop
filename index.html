@@ -52,31 +52,32 @@
     </main>
   </div>
 
-  <!-- APP.JS KODU BURAYA GÖMÜLDÜ -->
+  <!-- TÜM MANTIK BURADA -->
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-    // DÜZELTİLMİŞ URL (ullf olarak)
-    const supabaseUrl = 'https://crkjfitybkqlullfqge.supabase.co';
-    const supabaseKey = 'sb_publishable_RO73-sMV1OPTGv0PQ_8Jzg_ql2HOfM2';
+    const supabaseUrl = 'https://caqmjzsalpdrdfrdqtrj.supabase.co';
+    const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     let me = { code: "", realName: "", admin: false };
     let myNicknames = {};
     let onlineInterval = null;
+    let messagesChannel = null;
 
-    const loginScreen   = document.getElementById("loginScreen");
-    const codeInput     = document.getElementById("codeInput");
-    const loginBtn      = document.getElementById("loginBtn");
-    const loginError    = document.getElementById("loginError");
-    const appEl         = document.getElementById("app");
-    const meAvatar      = document.getElementById("meAvatar");
-    const meRealName    = document.getElementById("meRealName");
-    const messagesEl    = document.getElementById("messages");
-    const formEl        = document.getElementById("messageForm");
-    const inputEl       = document.getElementById("messageInput");
-    const onlineList    = document.getElementById("onlineList");
+    const loginScreen = document.getElementById("loginScreen");
+    const codeInput = document.getElementById("codeInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginError = document.getElementById("loginError");
+    const appEl = document.getElementById("app");
+    const meAvatar = document.getElementById("meAvatar");
+    const meRealName = document.getElementById("meRealName");
+    const messagesEl = document.getElementById("messages");
+    const formEl = document.getElementById("messageForm");
+    const inputEl = document.getElementById("messageInput");
+    const onlineList = document.getElementById("onlineList");
 
+    // --- GİRİŞ YAPMA ---
     loginBtn.addEventListener("click", doLogin);
     codeInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
 
@@ -90,6 +91,7 @@
 
       try {
         const { data: userData, error } = await supabase.from('users').select('*').eq('code', code).single();
+        
         if (error || !userData) {
           loginError.textContent = "Geçersiz giriş kodu!";
           loginBtn.disabled = false;
@@ -106,12 +108,14 @@
         meAvatar.textContent = me.realName.charAt(0).toUpperCase();
         meRealName.textContent = me.realName;
 
+        // Çevrimiçi işlemleri başlat
         setOnlineStatus();
         onlineInterval = setInterval(setOnlineStatus, 15000);
 
         loadMessages();
         listenOnlineUsers();
         listenNewMessages();
+
         inputEl.focus();
       } catch (err) {
         console.error(err);
@@ -121,15 +125,21 @@
       }
     }
 
+    // --- ÇEVRİMİÇİ KULLANICILAR ---
     async function setOnlineStatus() {
       if (!me.code) return;
-      await supabase.from('online_users').upsert({ code: me.code, real_name: me.realName, last_seen: new Date().toISOString() });
+      await supabase.from('online_users').upsert({ 
+        code: me.code, 
+        real_name: me.realName, 
+        last_seen: new Date().toISOString() 
+      });
     }
 
     async function listenOnlineUsers() {
       const fetchOnline = async () => {
         const timeLimit = new Date(Date.now() - 30000).toISOString();
         const { data } = await supabase.from('online_users').select('*').gt('last_seen', timeLimit);
+        
         onlineList.innerHTML = "";
         if (data) {
           data.forEach(user => {
@@ -145,6 +155,7 @@
       setInterval(fetchOnline, 10000);
     }
 
+    // --- MESAJLAR ---
     async function loadMessages() {
       const { data } = await supabase.from('messages').select('*').order('ts', { ascending: true });
       messagesEl.innerHTML = "";
@@ -153,17 +164,23 @@
     }
 
     function listenNewMessages() {
-      supabase.channel('public:messages').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
-        renderMessage(payload.new);
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-      }).subscribe();
+      if (messagesChannel) supabase.removeChannel(messagesChannel);
+      
+      messagesChannel = supabase.channel('public:messages')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+          renderMessage(payload.new);
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        })
+        .subscribe();
     }
 
     function renderMessage(m) {
       const div = document.createElement("div");
       const mine = m.sender === me.realName; 
       div.className = "msg-container" + (mine ? " me" : "");
+
       const time = m.ts ? new Date(m.ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+      
       let senderName = m.sender;
       if (!mine) senderName = myNicknames[m.sender] || m.sender;
 
@@ -202,10 +219,12 @@
       messagesEl.appendChild(div);
     }
 
+    // --- MESAJ GÖNDERME ---
     formEl.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = inputEl.value.trim();
       if (!text || !me.code) return;
+      
       inputEl.value = "";
       await supabase.from('messages').insert({ sender: me.realName, text: text });
       inputEl.focus();
