@@ -10,29 +10,157 @@
   <div class="admin-screen">
     <div class="admin-box">
       <h1>👑 Yönetici Paneli</h1>
-      
-      <!-- Yönetici Şifre Girişi -->
+
       <div id="adminAuth">
         <p>Devam etmek için yönetici şifresini girin.</p>
-        <input id="adminPass" type="password" placeholder="Şifre" />
-        <button id="authBtn">Giriş</button>
+        <input id="adminPass" type="password" placeholder="Şifre" autocomplete="current-password" />
+        <button id="authBtn" type="button">Giriş</button>
         <small id="authError"></small>
       </div>
 
-      <!-- Kullanıcı Yönetim Ekranı -->
       <div id="adminPanel" class="hidden">
-        <p>Kullanıcı eklemek için Kod = İsim yazın</p>
-        <div class="admin-form">
-          <input id="adminCode" type="text" placeholder="Kod (Örn: 123456)" />
-          <input id="adminName" type="text" placeholder="Gerçek İsim (Örn: Ali)" />
-          <button id="addUserBtn">Ekle</button>
-        </div>
+        <p>Kullanıcı eklemek için kod ve isim girin.</p>
+        <form id="addUserForm" class="admin-form" autocomplete="off">
+          <input id="adminCode" type="text" maxlength="20" placeholder="Kod (Örn: 123456)" />
+          <input id="adminName" type="text" maxlength="30" placeholder="Gerçek İsim (Örn: Ali)" />
+          <button id="addUserBtn" type="submit">Ekle</button>
+        </form>
+        <small id="adminMsg" class="admin-msg"></small>
         <ul id="adminUserList" class="admin-list"></ul>
         <a href="index.html" class="close-btn">Uygulamaya Dön</a>
       </div>
     </div>
   </div>
 
-  <script type="module" src="admin.js"></script>
+  <!-- ADMIN.JS KODU BURAYA GÖMÜLDÜ -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const supabaseUrl = 'https://crkjfitybkqllulflqge.supabase.co';
+    const supabaseKey = 'sb_publishable_RO73-sMV1OPTGv0PQ_8Jzg_ql2HOfM2';
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const ADMIN_PASS = "admin123";
+
+    const adminAuth   = document.getElementById("adminAuth");
+    const adminPanel  = document.getElementById("adminPanel");
+    const authBtn     = document.getElementById("authBtn");
+    const adminPass   = document.getElementById("adminPass");
+    const authError   = document.getElementById("authError");
+    const addUserForm = document.getElementById("addUserForm");
+    const adminCode   = document.getElementById("adminCode");
+    const adminName   = document.getElementById("adminName");
+    const adminMsg    = document.getElementById("adminMsg");
+    const adminUserList = document.getElementById("adminUserList");
+
+    authBtn.addEventListener("click", tryAuth);
+    adminPass.addEventListener("keydown", (e) => { if (e.key === "Enter") tryAuth(); });
+
+    function tryAuth() {
+      authError.textContent = "";
+      if (adminPass.value === ADMIN_PASS) {
+        adminAuth.classList.add("hidden");
+        adminPanel.classList.remove("hidden");
+        loadAdminUsers();
+        adminCode.focus();
+      } else {
+        authError.textContent = "Hatalı şifre!";
+        adminPass.select();
+      }
+    }
+
+    function showMsg(text, type = "ok") {
+      adminMsg.textContent = text;
+      adminMsg.style.color = type === "ok" ? "#008069" : "#d93025";
+      if (type === "ok") {
+        setTimeout(() => { if (adminMsg.textContent === text) adminMsg.textContent = ""; }, 2500);
+      }
+    }
+
+    addUserForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminMsg.textContent = "";
+      const code = adminCode.value.trim();
+      const name = adminName.value.trim();
+
+      if (!code) { showMsg("Kod gerekli!", "err"); adminCode.focus(); return; }
+      if (!name) { showMsg("İsim gerekli!", "err"); adminName.focus(); return; }
+      if (!/^[a-zA-Z0-9_-]{3,20}$/.test(code)) {
+        showMsg("Kod 3-20 karakter olmalı (harf, rakam, _ -).", "err");
+        adminCode.focus();
+        return;
+      }
+
+      const addBtn = document.getElementById("addUserBtn");
+      addBtn.disabled = true;
+      addBtn.textContent = "Ekleniyor...";
+
+      try {
+        const { data: existing } = await supabase.from('users').select('code').eq('code', code).single();
+        if (existing) {
+          showMsg(`"${code}" kodu zaten var!`, "err");
+          return;
+        }
+        const { error } = await supabase.from('users').insert({ code: code, real_name: name, is_admin: false });
+        if (error) throw error;
+
+        showMsg(`✅ "${code}" = ${name} eklendi.`, "ok");
+        adminCode.value = "";
+        adminName.value = "";
+        adminCode.focus();
+      } catch (err) {
+        console.error(err);
+        showMsg("Eklenemedi: " + (err.message || "bilinmeyen hata"), "err");
+      } finally {
+        addBtn.disabled = false;
+        addBtn.textContent = "Ekle";
+      }
+    });
+
+    async function loadAdminUsers() {
+      supabase.channel('admin-users').on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => {
+        fetchUsers();
+      }).subscribe();
+      fetchUsers();
+    }
+
+    async function fetchUsers() {
+      const { data } = await supabase.from('users').select('*').order('code');
+      adminUserList.innerHTML = "";
+      if (!data || data.length === 0) {
+        adminUserList.innerHTML = `<li style="color:#667781;">Henüz kullanıcı yok.</li>`;
+        return;
+      }
+      data.forEach(u => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span><b>${escapeHtml(u.code)}</b> = ${escapeHtml(u.real_name || "?")}
+            ${u.is_admin ? ' <small style="color:#008069;">(admin)</small>' : ""}
+          </span>
+          <button class="delete-user" data-code="${escapeHtml(u.code)}" type="button">Sil</button>`;
+        adminUserList.appendChild(li);
+      });
+
+      adminUserList.querySelectorAll(".delete-user").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const codeToDel = btn.getAttribute("data-code");
+          if (!confirm(`"${codeToDel}" kodlu kullanıcıyı silmek istiyor musunuz?`)) return;
+          btn.disabled = true;
+          try {
+            await supabase.from('users').delete().eq('code', codeToDel);
+            showMsg(`🗑️ "${codeToDel}" silindi.`, "ok");
+          } catch (err) {
+            console.error(err);
+            showMsg("Silinemedi: " + (err.message || "hata"), "err");
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+  </script>
 </body>
 </html>
