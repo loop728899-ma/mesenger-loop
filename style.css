@@ -1,415 +1,70 @@
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Helvetica, Arial, sans-serif; }
 :root {
-  --wa-green: #00a884;
-  --wa-green-dark: #008069;
-  --wa-bg: #efeae2;
-  --wa-panel: #fff;
-  --wa-header: #f0f2f5;
-  --wa-bubble-me: #d9fdd3;
-  --wa-bubble-other: #fff;
-  --wa-text: #111b21;
-  --wa-muted: #667781;
-  --wa-danger: #d93025;
+  --bg-main: #111b21; --bg-panel: #202c33; --bg-header: #202c33;
+  --text-main: #e9edef; --text-muted: #8696a0;
+  --accent: #00a884; --danger: #f15c6d; --msg-me: #005c4b; --msg-other: #202c33;
 }
-
-html, body {
-  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
-  background: #d1d7db;
-  height: 100%;
-  height: 100dvh;
-  color: var(--wa-text);
-  overflow: hidden;
-}
-
+body { background: var(--bg-main); color: var(--text-main); height: 100vh; height: 100dvh; overflow: hidden; }
 .hidden { display: none !important; }
 
-/* ---------- GİRİŞ & YÖNETİCİ EKRANI ---------- */
-.login-screen, .admin-screen {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #00a884, #008069);
-  padding: 20px;
-  overflow-y: auto;
-}
+/* Giriş Ekranı */
+.login-screen { height: 100%; display: flex; align-items: center; justify-content: center; background: #0b141a; padding: 20px; }
+.login-box { background: var(--bg-panel); padding: 30px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+.login-box h1 { margin-bottom: 10px; color: var(--accent); }
+.login-box p { color: var(--text-muted); margin-bottom: 20px; font-size: 14px; }
+.login-box input { width: 100%; padding: 12px; background: var(--bg-main); border: 1px solid #2a3942; border-radius: 8px; color: #fff; margin-bottom: 15px; font-size: 16px; outline: none; }
+.login-box input:focus { border-color: var(--accent); }
+.login-box button { width: 100%; padding: 12px; background: var(--accent); color: #111b21; font-weight: bold; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; }
+.admin-link { display: block; margin-top: 15px; color: var(--text-muted); text-decoration: none; font-size: 13px; }
 
-.login-box, .admin-box {
-  background: #fff;
-  padding: 32px 28px;
-  border-radius: 12px;
-  width: 100%;
-  max-width: 450px;
-  text-align: center;
-  box-shadow: 0 10px 40px rgba(0,0,0,.25);
-}
+/* Admin Paneli */
+.admin-screen { height: 100%; display: flex; align-items: center; justify-content: center; background: #0b141a; padding: 20px; }
+.admin-box { background: var(--bg-panel); padding: 30px; border-radius: 12px; width: 100%; max-width: 500px; }
+.admin-form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
+.admin-form input { flex: 1; min-width: 100px; padding: 10px; background: var(--bg-main); border: 1px solid #2a3942; border-radius: 6px; color: #fff; }
+.admin-form button { padding: 10px 20px; background: var(--accent); color: #111; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; }
+.admin-list { list-style: none; background: var(--bg-main); border-radius: 6px; max-height: 300px; overflow-y: auto; }
+.admin-list li { padding: 12px; border-bottom: 1px solid #2a3942; display: flex; justify-content: space-between; align-items: center; }
+.delete-user { background: var(--danger); color: #fff; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+.close-btn { display: block; text-align: center; margin-top: 20px; background: var(--danger); color: #fff; padding: 12px; text-decoration: none; border-radius: 8px; font-weight: bold; }
 
-.login-box h1, .admin-box h1 { font-size: 22px; margin-bottom: 6px; }
-.login-box p, .admin-box p { color: var(--wa-muted); margin-bottom: 18px; font-size: 14px; }
+/* Ana Uygulama */
+.app { display: flex; height: 100%; width: 100%; }
+.sidebar { width: 320px; background: var(--bg-panel); border-right: 1px solid #2a3942; display: flex; flex-direction: column; }
+.sidebar-header { padding: 15px; background: var(--bg-header); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #2a3942; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #111; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; }
+.app-title { font-weight: bold; font-size: 18px; flex: 1; }
+.settings-btn { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
 
-.login-box input,
-.admin-form input,
-#adminAuth input {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  font-size: 15px;
-  outline: none;
-  transition: border-color .15s;
-}
+.user-list { flex: 1; overflow-y: auto; list-style: none; }
+.user-list li { padding: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-bottom: 1px solid #202c33; transition: 0.2s; }
+.user-list li:hover, .user-list li.active { background: #2a3942; }
+.user-list .info { flex: 1; }
 
-.login-box input:focus,
-.admin-form input:focus,
-#adminAuth input:focus { border-color: var(--wa-green); }
+.chat { flex: 1; display: flex; flex-direction: column; background: #0b141a; position: relative; }
+.chat-header { padding: 10px 15px; background: var(--bg-header); display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #2a3942; height: 60px; }
+.chat-header .avatar { width: 35px; height: 35px; font-size: 16px; }
+.chat-header strong { font-size: 16px; }
+.chat-header small { color: var(--text-muted); font-size: 12px; }
 
-.login-box button,
-.admin-form button,
-#adminAuth button {
-  width: 100%;
-  padding: 12px;
-  border: none;
-  background: var(--wa-green);
-  color: #fff;
-  font-size: 15px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background .15s;
-}
-
-.login-box button:hover,
-.admin-form button:hover,
-#adminAuth button:hover { background: var(--wa-green-dark); }
-
-.login-box button:disabled,
-.admin-form button:disabled,
-#adminAuth button:disabled {
-  background: #9ad6c8;
-  cursor: not-allowed;
-}
-
-#loginError, #authError {
-  display: block;
-  color: var(--wa-danger);
-  margin-top: 8px;
-  font-size: 13px;
-  min-height: 16px;
-}
-
-.admin-link {
-  display: block;
-  margin-top: 14px;
-  font-size: 13px;
-  color: var(--wa-green-dark);
-  text-decoration: underline;
-}
-
-/* ---------- YÖNETİCİ PANELİ ---------- */
-.admin-form {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-  align-items: stretch;
-}
-
-.admin-form input {
-  margin-bottom: 0;
-  flex: 1;
-  min-width: 0;
-}
-
-.admin-form button {
-  width: auto;
-  min-width: 90px;
-  padding: 0 20px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.admin-msg {
-  display: block;
-  min-height: 18px;
-  font-size: 13px;
-  margin: 0 0 12px;
-  text-align: left;
-}
-
-.admin-list {
-  list-style: none;
-  text-align: left;
-  margin-bottom: 20px;
-  max-height: 240px;
-  overflow-y: auto;
-  border: 1px solid #eee;
-  border-radius: 8px;
-}
-
-.admin-list li {
-  padding: 10px 12px;
-  border-bottom: 1px solid #eee;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-}
-
-.admin-list li:last-child { border-bottom: none; }
-.admin-list li span { word-break: break-word; }
-.admin-list li b { color: var(--wa-green-dark); }
-
-.admin-list .delete-user {
-  background: var(--wa-danger);
-  color: #fff;
-  border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  flex-shrink: 0;
-  transition: background .15s;
-}
-
-.admin-list .delete-user:hover { background: #b3261e; }
-.admin-list .delete-user:disabled { background: #e6a5a1; cursor: not-allowed; }
-
-.close-btn {
-  display: block;
-  text-align: center;
-  text-decoration: none;
-  background: var(--wa-danger);
-  color: white;
-  padding: 12px;
-  border-radius: 8px;
-  font-weight: bold;
-  transition: background .15s;
-}
-
-.close-btn:hover { background: #b3261e; }
-
-/* ---------- ANA UYGULAMA ---------- */
-.app {
-  display: flex;
-  height: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  background: var(--wa-panel);
-  box-shadow: 0 0 20px rgba(0,0,0,.15);
-}
-
-.sidebar {
-  width: 320px;
-  display: flex;
-  flex-direction: column;
-  background: var(--wa-panel);
-  border-right: 1px solid #e9edef;
-}
-
-.sidebar-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 15px;
-  background: var(--wa-header);
-}
-
-.app-title { font-weight: 600; font-size: 16px; flex: 1; }
-
-.online-users-box { padding: 15px; flex: 1; overflow-y: auto; }
-
-.online-users-box h4 {
-  font-size: 13px;
-  color: var(--wa-muted);
-  margin-bottom: 10px;
-  text-transform: uppercase;
-}
-
-.online-list { list-style: none; }
-
-.online-list li {
-  padding: 8px 0;
-  font-size: 15px;
-  color: var(--wa-text);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.online-list li::before {
-  content: '';
-  display: block;
-  width: 8px;
-  height: 8px;
-  background: var(--wa-green);
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--wa-green-dark);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  flex-shrink: 0;
-  font-size: 18px;
-}
-
-/* ---------- SOHBET EKRANI ---------- */
-.chat {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background: var(--wa-bg);
-  min-height: 0;
-  position: relative;
-  background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
-  background-size: cover;
-}
-
-.chat-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  background: var(--wa-header);
-  border-bottom: 1px solid #e9edef;
-  flex-shrink: 0;
-  z-index: 10;
-}
-
-.chat-title { display: flex; flex-direction: column; cursor: pointer; }
-.chat-title strong { font-size: 16px; }
-.chat-title small { color: var(--wa-green); font-size: 13px; }
-
-/* ---------- MESAJLAR ---------- */
-.messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px 5%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.msg-container {
-  display: flex;
-  flex-direction: column;
-  align-self: flex-start;
-  max-width: 85%;
-}
-
+.messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); background-size: cover; background-blend-mode: overlay; background-color: rgba(11, 20, 26, 0.95); }
+.msg-container { display: flex; flex-direction: column; align-self: flex-start; max-width: 85%; }
 .msg-container.me { align-self: flex-end; }
+.msg { padding: 8px 12px; border-radius: 8px; font-size: 14.5px; line-height: 1.4; background: var(--msg-other); border-top-left-radius: 0; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+.msg-container.me .msg { background: var(--msg-me); border-top-left-radius: 8px; border-top-right-radius: 0; }
+.msg .time { font-size: 11px; color: var(--text-muted); float: right; margin: 6px 0 0 10px; }
+.msg .delete-btn { display: none; position: absolute; top: -8px; right: -8px; background: var(--danger); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 10px; align-items: center; justify-content: center; }
+.msg-container:hover .delete-btn { display: flex; }
 
-.msg {
-  padding: 8px 10px 6px;
-  border-radius: 8px;
-  font-size: 14.5px;
-  line-height: 1.4;
-  box-shadow: 0 1px 1px rgba(0,0,0,.1);
-  word-wrap: break-word;
-  background: var(--wa-bubble-other);
-  border-top-left-radius: 0;
-  position: relative;
+.message-form { padding: 10px 15px; background: var(--bg-header); display: flex; gap: 10px; }
+.message-form input { flex: 1; padding: 12px 15px; border-radius: 8px; border: none; background: #2a3942; color: #fff; font-size: 15px; outline: none; }
+.message-form button { width: 45px; height: 45px; border-radius: 50%; border: none; background: var(--accent); color: #111; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* Mobil Uyum */
+@media (max-width: 768px) {
+  .sidebar { width: 100%; }
+  .app.chat-open .sidebar { display: none; }
+  .app:not(.chat-open) .chat { display: none; }
+  .chat-header .back-btn { display: block; background: none; border: none; color: var(--accent); font-size: 24px; cursor: pointer; margin-right: 5px; }
 }
-
-.msg-container.me .msg {
-  background: var(--wa-bubble-me);
-  border-top-left-radius: 8px;
-  border-top-right-radius: 0;
-}
-
-.msg .sender {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--wa-green-dark);
-  margin-bottom: 2px;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-.msg-container.me .msg .sender { display: none; }
-
-.msg .time {
-  font-size: 11px;
-  color: var(--wa-muted);
-  float: right;
-  margin: 8px 0 0 10px;
-}
-
-.msg .delete-btn {
-  display: none;
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  background: var(--wa-danger);
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  cursor: pointer;
-  font-size: 12px;
-  align-items: center;
-  justify-content: center;
-}
-
-.msg-container:hover .delete-btn,
-.msg-container.me .msg:hover .delete-btn { display: flex; }
-
-/* ---------- MESAJ YAZMA ALANI ---------- */
-.message-form {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  background: var(--wa-header);
-  flex-shrink: 0;
-  z-index: 10;
-}
-
-.message-form input {
-  flex: 1;
-  padding: 12px 16px;
-  border: none;
-  border-radius: 20px;
-  background: #fff;
-  outline: none;
-  font-size: 15px;
-}
-
-.message-form button {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: none;
-  background: var(--wa-green);
-  color: #fff;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  padding-left: 4px;
-  transition: background .15s;
-}
-
-.message-form button:hover { background: var(--wa-green-dark); }
-
-/* ---------- MOBİL ---------- */
-@media (max-width: 720px) {
-  .app { flex-direction: column; }
-  .sidebar { display: none; }
-  .chat { width: 100%; height: 100%; }
-
-  .admin-form { flex-direction: column; }
-  .admin-form button { width: 100%; padding: 12px; }
-}
+@media (min-width: 769px) { .chat-header .back-btn { display: none; } }
