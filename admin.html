@@ -32,26 +32,25 @@
     </div>
   </div>
 
-  <!-- ADMIN.JS KODU BURAYA GÖMÜLDÜ -->
+  <!-- TÜM MANTIK BURADA -->
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-    // DÜZELTİLMİŞ URL (ullf olarak)
-    const supabaseUrl = 'https://crkjfitybkqlullfqge.supabase.co';
-    const supabaseKey = 'sb_publishable_RO73-sMV1OPTGv0PQ_8Jzg_ql2HOfM2';
+    const supabaseUrl = 'https://caqmjzsalpdrdfrdqtrj.supabase.co';
+    const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const ADMIN_PASS = "admin123";
+    const ADMIN_PASS = "admin123"; // Buradan değiştirebilirsin
 
-    const adminAuth   = document.getElementById("adminAuth");
-    const adminPanel  = document.getElementById("adminPanel");
-    const authBtn     = document.getElementById("authBtn");
-    const adminPass   = document.getElementById("adminPass");
-    const authError   = document.getElementById("authError");
+    const adminAuth = document.getElementById("adminAuth");
+    const adminPanel = document.getElementById("adminPanel");
+    const authBtn = document.getElementById("authBtn");
+    const adminPass = document.getElementById("adminPass");
+    const authError = document.getElementById("authError");
     const addUserForm = document.getElementById("addUserForm");
-    const adminCode   = document.getElementById("adminCode");
-    const adminName   = document.getElementById("adminName");
-    const adminMsg    = document.getElementById("adminMsg");
+    const adminCode = document.getElementById("adminCode");
+    const adminName = document.getElementById("adminName");
+    const adminMsg = document.getElementById("adminMsg");
     const adminUserList = document.getElementById("adminUserList");
 
     authBtn.addEventListener("click", tryAuth);
