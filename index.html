@@ -10,7 +10,7 @@
   <!-- Giriş Ekranı -->
   <div id="loginScreen" class="login-screen">
     <div class="login-box">
-      <h1>💬 Messenger Loop</h1>
+      <h1>Messenger Loop</h1>
       <p>Giriş kodunu gir</p>
       <input id="codeInput" type="text" maxlength="20" placeholder="Kodun" />
       <button id="loginBtn" type="button">Giriş Yap</button>
@@ -26,7 +26,7 @@
       <div class="sidebar-header">
         <div class="avatar" id="meAvatar">?</div>
         <span class="app-title" id="meRealName">Yükleniyor...</span>
-        <button class="settings-btn" id="themeBtn" title="Tema Değiştir">🎨</button>
+        <button class="settings-btn" id="themeBtn" title="Sistem Rengini Değiştir">Renk</button>
       </div>
       <ul id="userList" class="user-list">
         <!-- Kullanıcılar buraya gelecek -->
@@ -35,20 +35,17 @@
 
     <!-- Sağ Taraf (Sohbet Ekranı) -->
     <main class="chat" id="chatArea">
-      <!-- Sohbet seçilmediğinde -->
       <div id="emptyChat" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted);">
         <h1 style="font-weight: 300;">Messenger Loop</h1>
         <p>Mesajlaşmak için soldan birini seç</p>
       </div>
 
-      <!-- Sohbet açıldığında -->
       <div id="activeChat" class="hidden" style="flex: 1; display: flex; flex-direction: column;">
         <header class="chat-header">
-          <button class="back-btn" id="backBtn">←</button>
+          <button class="back-btn" id="backBtn">Geri</button>
           <div class="avatar" id="chatAvatar">?</div>
           <div class="chat-title">
             <strong id="chatName">İsim</strong>
-            <small id="chatPhone">Telefon</small>
           </div>
         </header>
         <div id="messages" class="messages"></div>
@@ -70,34 +67,34 @@
 
     let me = null;
     let allUsers = [];
-    let activeReceiver = null; // Şu an sohbet edilen kişi
+    let activeReceiver = null;
     let messagesChannel = null;
-    let currentBackground = localStorage.getItem('chat_bg') || 'default';
+    
+    // Sistem Teması Renkleri
+    const themes = [
+      { name: 'Siyah', main: '#111b21', panel: '#202c33', header: '#202c33' },
+      { name: 'Lacivert', main: '#0a192f', panel: '#112240', header: '#112240' },
+      { name: 'Koyu Yeşil', main: '#0b2e1b', panel: '#143624', header: '#143624' }
+    ];
+    let currentThemeIndex = parseInt(localStorage.getItem('theme_idx') || '0');
 
     const loginScreen = document.getElementById("loginScreen");
     const appEl = document.getElementById("app");
-    
-    // Tema Rengi Değiştirme
-    function applyBackground() {
-      const messagesEl = document.getElementById("messages");
-      if (!messagesEl) return;
-      if (currentBackground === 'default') {
-        messagesEl.style.backgroundImage = "url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png')";
-      } else if (currentBackground === 'blue') {
-        messagesEl.style.backgroundImage = "none";
-        messagesEl.style.backgroundColor = "#0a192f";
-      } else if (currentBackground === 'green') {
-        messagesEl.style.backgroundImage = "none";
-        messagesEl.style.backgroundColor = "#0b2e1b";
-      }
+
+    function applyTheme() {
+      const theme = themes[currentThemeIndex];
+      document.documentElement.style.setProperty('--bg-main', theme.main);
+      document.documentElement.style.setProperty('--bg-panel', theme.panel);
+      document.documentElement.style.setProperty('--bg-header', theme.header);
+      document.body.style.background = theme.main;
     }
 
+    applyTheme(); // İlk açılışta temayı uygula
+
     document.getElementById("themeBtn").onclick = () => {
-      if (currentBackground === 'default') currentBackground = 'blue';
-      else if (currentBackground === 'blue') currentBackground = 'green';
-      else currentBackground = 'default';
-      localStorage.setItem('chat_bg', currentBackground);
-      applyBackground();
+      currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+      localStorage.setItem('theme_idx', currentThemeIndex);
+      applyTheme();
     };
 
     // Giriş
@@ -122,12 +119,10 @@
       document.getElementById("meAvatar").textContent = me.real_name.charAt(0).toUpperCase();
       document.getElementById("meRealName").textContent = me.real_name;
 
-      applyBackground();
       loadUsers();
       listenRealtime();
     }
 
-    // Diğer Kullanıcıları Yükle
     async function loadUsers() {
       const { data } = await supabase.from('users').select('*').neq('code', me.code).order('real_name');
       allUsers = data || [];
@@ -140,7 +135,6 @@
           <div class="avatar">${u.real_name.charAt(0).toUpperCase()}</div>
           <div class="info">
             <strong>${u.real_name}</strong>
-            <div style="font-size:12px; color:var(--text-muted);">${u.phone || 'Numara yok'}</div>
           </div>
         `;
         li.onclick = () => openChat(u);
@@ -148,18 +142,15 @@
       });
     }
 
-    // Sohbet Aç
     function openChat(user) {
       activeReceiver = user;
       document.getElementById("emptyChat").classList.add("hidden");
       document.getElementById("activeChat").classList.remove("hidden");
-      appEl.classList.add("chat-open"); // Mobilde sohbeti göster
+      appEl.classList.add("chat-open");
       
       document.getElementById("chatAvatar").textContent = user.real_name.charAt(0).toUpperCase();
       document.getElementById("chatName").textContent = user.real_name;
-      document.getElementById("chatPhone").textContent = user.phone || 'Gizli';
       
-      // Seçili kullanıcıyı vurgula
       const items = document.querySelectorAll(".user-list li");
       items.forEach(li => li.classList.remove("active"));
 
@@ -173,7 +164,6 @@
       document.getElementById("emptyChat").classList.remove("hidden");
     };
 
-    // Mesajları Yükle (Sadece benimle seçili kişi arasındakiler)
     async function loadMessages() {
       if (!activeReceiver) return;
       const messagesEl = document.getElementById("messages");
@@ -188,14 +178,12 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    // Mesaj Dinleyicisi (Realtime)
     function listenRealtime() {
       if (messagesChannel) supabase.removeChannel(messagesChannel);
       
       messagesChannel = supabase.channel('room1')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
           const m = payload.new;
-          // Gelen mesaj benimle aktif kişi arasındaysa ekrana bas
           if (activeReceiver && 
              ((m.sender === me.real_name && m.receiver === activeReceiver.real_name) || 
               (m.sender === activeReceiver.real_name && m.receiver === me.real_name))) {
@@ -211,13 +199,12 @@
         .subscribe();
     }
 
-    // Mesajı Ekrana Bas
     function renderMsg(m) {
       const messagesEl = document.getElementById("messages");
       const div = document.createElement("div");
       const mine = m.sender === me.real_name; 
       div.className = "msg-container" + (mine ? " me" : "");
-      div.dataset.msgid = m.id; // Silme işlemi için ID
+      div.dataset.msgid = m.id;
       
       const time = m.ts ? new Date(m.ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
 
@@ -225,7 +212,7 @@
         <div class="msg">
           ${escapeHtml(m.text)}
           <span class="time">${time}</span>
-          <button class="delete-btn" title="Sil" type="button">✖</button>
+          <button class="delete-btn" title="Sil" type="button">X</button>
         </div>`;
 
       const delBtn = div.querySelector(".delete-btn");
@@ -241,7 +228,6 @@
       messagesEl.appendChild(div);
     }
 
-    // Mesaj Gönder
     document.getElementById("messageForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!activeReceiver) return;
