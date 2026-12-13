@@ -3,34 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Messenger Loop</title>
+  <title>LingoSphere - İngilizce Öğren</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    /* --- KURS SİTESİ (KAMUFLAJ) STİLLERİ --- */
+    body { background: #f8f9fa; color: #333; }
+    .app { display: none; } /* Mesajlaşma uygulaması başlangıçta gizli */
+    
+    .course-container { display: flex; flex-direction: column; height: 100vh; }
+    
+    /* Üst Menü */
+    .course-header { background: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .course-logo { font-size: 22px; font-weight: 800; color: #58cc02; letter-spacing: -0.5px; }
+    .course-logo span { color: #1cb0f6; }
+    .settings-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #777; }
+    
+    /* Ana İçerik */
+    .course-content { flex: 1; overflow-y: auto; padding: 20px; max-width: 800px; margin: 0 auto; width: 100%; }
+    
+    /* Ders Kartları */
+    .lesson-card { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid #e5e5e5; cursor: pointer; transition: 0.2s; }
+    .lesson-card:hover { transform: translateY(-2px); border-color: #58cc02; }
+    .lesson-title { font-size: 18px; font-weight: bold; margin-bottom: 5px; }
+    .lesson-desc { font-size: 14px; color: #777; }
+    
+    /* Kelime Testi */
+    .quiz-area { display: none; background: #fff; border-radius: 16px; padding: 30px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .quiz-word { font-size: 32px; font-weight: bold; margin-bottom: 25px; color: #333; }
+    .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .quiz-btn { padding: 15px; border: 2px solid #e5e5e5; border-radius: 12px; background: #fff; font-size: 16px; font-weight: 600; cursor: pointer; color: #333; }
+    .quiz-btn:hover { background: #f0f0f0; }
+    .quiz-btn.correct { background: #d7ffb8; border-color: #58cc02; color: #58cc02; }
+    .quiz-btn.wrong { background: #ffdfe0; border-color: #ea2b2b; color: #ea2b2b; }
+    
+    /* --- GİZLİ AYARLAR MODALI --- */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center; }
+    .modal-box { background: #fff; padding: 30px; border-radius: 16px; width: 90%; max-width: 400px; }
+    .modal-box h3 { margin-bottom: 15px; text-align: center; }
+    .modal-box input { width: 100%; padding: 15px; border: 2px solid #e5e5e5; border-radius: 12px; font-size: 16px; margin-bottom: 15px; outline: none; }
+    .modal-box input:focus { border-color: #1cb0f6; }
+    .modal-box button { width: 100%; padding: 15px; background: #1cb0f6; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .close-modal { display: block; text-align: center; margin-top: 15px; color: #777; cursor: pointer; text-decoration: underline; }
+
+    /* Mobilde quiz seçeneklerini tek sütun yap */
+    @media (max-width: 500px) { .quiz-options { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
-  <!-- Giriş Ekranı -->
-  <div id="loginScreen" class="login-screen">
+
+  <!-- ========================================== -->
+  <!-- KURS SİTESİ ARAYÜZÜ (KAMUFLAJ)             -->
+  <!-- ========================================== -->
+  <div id="courseSite" class="course-container">
+    <header class="course-header">
+      <div class="course-logo">Lingo<span>Sphere</span></div>
+      <button class="settings-btn" id="openSettings">⚙️</button>
+    </header>
+
+    <main class="course-content" id="courseMain">
+      <h2>Günlük Dersler</h2>
+      <p style="color: #777; margin-bottom: 20px;">İngilizce kelime dağarcığını geliştir.</p>
+      
+      <div class="lesson-card" onclick="startQuiz()">
+        <div class="lesson-title">Temel Kelimeler - 1</div>
+        <div class="lesson-desc">Günlük hayatta en çok kullanılan 10 kelime.</div>
+      </div>
+      <div class="lesson-card" onclick="startQuiz()">
+        <div class="lesson-title">Seyahat ve Ulaşım</div>
+        <div class="lesson-desc">Havalimanı, otel ve yolculuk terimleri.</div>
+      </div>
+
+      <!-- Quiz Alanı -->
+      <div id="quizArea" class="quiz-area">
+        <div class="quiz-word" id="quizWord">Apple</div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <button onclick="document.getElementById('quizArea').style.display='none'; document.getElementById('courseMain').querySelector('h2').style.display='block';" style="margin-top: 20px; background: none; border: none; color: #777; text-decoration: underline; cursor: pointer;">Geri Dön</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- GİZLİ AYARLAR MODALI (ŞİFRE GİRİŞİ)        -->
+  <!-- ========================================== -->
+  <div id="settingsModal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>Ayarlar</h3>
+      <p style="font-size: 13px; color: #777; margin-bottom: 15px; text-align: center;">Özel erişim kodunuzu girin.</p>
+      <input id="secretCode" type="password" placeholder="Kod..." />
+      <button onclick="checkSecretCode()">Doğrula</button>
+      <div id="secretError" style="color: red; text-align: center; margin-top: 10px; font-size: 13px;"></div>
+      <a class="close-modal" onclick="document.getElementById('settingsModal').style.display='none'">Kapat</a>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MESAJLAŞMA UYGULAMASI (GİZLİ KISIM)        -->
+  <!-- ========================================== -->
+  <div id="loginScreen" class="login-screen" style="display: none;">
     <div class="login-box">
       <h1>Messenger Loop</h1>
       <p>Giriş kodunu gir</p>
       <input id="codeInput" type="text" maxlength="20" placeholder="Kodun" />
       <button id="loginBtn" type="button">Giriş Yap</button>
       <small id="loginError" style="color: var(--danger); display: block; margin-top: 10px;"></small>
-      <a href="admin.html" class="admin-link">Yönetici Paneli</a>
     </div>
   </div>
 
-  <!-- Ana Uygulama -->
   <div id="app" class="app hidden">
     <!-- Sol Taraf (Kullanıcı Listesi) -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="avatar" id="meAvatar">?</div>
         <span class="app-title" id="meRealName">Yükleniyor...</span>
-        <button class="settings-btn" id="themeBtn" title="Sistem Rengini Değiştir">Renk</button>
       </div>
-      <ul id="userList" class="user-list">
-        <!-- Kullanıcılar buraya gelecek -->
-      </ul>
+      <ul id="userList" class="user-list"></ul>
     </aside>
 
     <!-- Sağ Taraf (Sohbet Ekranı) -->
@@ -59,43 +145,86 @@
     </main>
   </div>
 
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT KODLARI                         -->
+  <!-- ========================================== -->
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    
+    // !!! BURAYA KENDİ SUPABASE BİLGİLERİNİ YAZ !!!
     const supabaseUrl = 'https://caqmjzsalpdrdfrdqtrj.supabase.co';
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // !!! GİZLİ ŞİFRE (Bunu değiştir, sadece sen bilesin) !!!
+    const SECRET_PASS = "loop2026"; 
+
+    // --- 1. KAMUFLAJ: AYARLAR VE ŞİFRE KONTROLÜ ---
+    document.getElementById("openSettings").onclick = () => {
+      document.getElementById("settingsModal").style.display = "flex";
+      document.getElementById("secretCode").value = "";
+      document.getElementById("secretError").textContent = "";
+      document.getElementById("secretCode").focus();
+    };
+
+    window.checkSecretCode = () => {
+      const code = document.getElementById("secretCode").value;
+      if (code === SECRET_PASS) {
+        // Şifre doğru! Kursu gizle, mesajlaşmayı aç.
+        document.getElementById("settingsModal").style.display = "none";
+        document.getElementById("courseSite").style.display = "none";
+        document.getElementById("loginScreen").style.display = "flex";
+      } else {
+        document.getElementById("secretError").textContent = "Geçersiz kod!";
+      }
+    };
+
+    // --- 2. KAMUFLAJ: İNGİLİZCE KELİME TESTİ (MİNİ OYUN) ---
+    const words = [
+      { en: "Apple", tr: "Elma", wrong: ["Armut", "Muz", "Çilek"] },
+      { en: "Dog", tr: "Köpek", wrong: ["Kedi", "Kuş", "Balık"] },
+      { en: "Book", tr: "Kitap", wrong: ["Defter", "Kalem", "Silgi"] },
+      { en: "Car", tr: "Araba", wrong: ["Bisiklet", "Uçak", "Tren"] },
+      { en: "Water", tr: "Su", wrong: ["Süt", "Çay", "Kahve"] }
+    ];
+
+    window.startQuiz = () => {
+      const quizArea = document.getElementById("quizArea");
+      quizArea.style.display = "block";
+      document.getElementById("courseMain").querySelector('h2').style.display = "none";
+      document.getElementById("courseMain").querySelector('p').style.display = "none";
+      document.querySelectorAll(".lesson-card").forEach(c => c.style.display = "none");
+
+      const word = words[Math.floor(Math.random() * words.length)];
+      document.getElementById("quizWord").textContent = word.en;
+      
+      let opts = [word.tr, ...word.wrong].sort(() => Math.random() - 0.5);
+      const optsDiv = document.getElementById("quizOptions");
+      optsDiv.innerHTML = "";
+
+      opts.forEach(o => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-btn";
+        btn.textContent = o;
+        btn.onclick = () => {
+          if (o === word.tr) {
+            btn.classList.add("correct");
+            setTimeout(() => window.startQuiz(), 1000); // Sonraki soru
+          } else {
+            btn.classList.add("wrong");
+            setTimeout(() => btn.classList.remove("wrong"), 1000);
+          }
+        };
+        optsDiv.appendChild(btn);
+      });
+    };
+
+
+    // --- 3. MESAJLAŞMA UYGULAMASI (SENİN ESKİ KODUN) ---
     let me = null;
     let allUsers = [];
     let activeReceiver = null;
     let messagesChannel = null;
-    
-    // Sistem Teması Renkleri
-    const themes = [
-      { name: 'Siyah', main: '#111b21', panel: '#202c33', header: '#202c33' },
-      { name: 'Lacivert', main: '#0a192f', panel: '#112240', header: '#112240' },
-      { name: 'Koyu Yeşil', main: '#0b2e1b', panel: '#143624', header: '#143624' }
-    ];
-    let currentThemeIndex = parseInt(localStorage.getItem('theme_idx') || '0');
-
-    const loginScreen = document.getElementById("loginScreen");
-    const appEl = document.getElementById("app");
-
-    function applyTheme() {
-      const theme = themes[currentThemeIndex];
-      document.documentElement.style.setProperty('--bg-main', theme.main);
-      document.documentElement.style.setProperty('--bg-panel', theme.panel);
-      document.documentElement.style.setProperty('--bg-header', theme.header);
-      document.body.style.background = theme.main;
-    }
-
-    applyTheme(); // İlk açılışta temayı uygula
-
-    document.getElementById("themeBtn").onclick = () => {
-      currentThemeIndex = (currentThemeIndex + 1) % themes.length;
-      localStorage.setItem('theme_idx', currentThemeIndex);
-      applyTheme();
-    };
 
     // Giriş
     document.getElementById("loginBtn").onclick = doLogin;
@@ -113,8 +242,8 @@
       if (!userData) { err.textContent = "Geçersiz kod!"; document.getElementById("loginBtn").textContent = "Giriş Yap"; return; }
 
       me = userData;
-      loginScreen.classList.add("hidden");
-      appEl.classList.remove("hidden");
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("app").style.display = "flex";
       
       document.getElementById("meAvatar").textContent = me.real_name.charAt(0).toUpperCase();
       document.getElementById("meRealName").textContent = me.real_name;
@@ -146,19 +275,16 @@
       activeReceiver = user;
       document.getElementById("emptyChat").classList.add("hidden");
       document.getElementById("activeChat").classList.remove("hidden");
-      appEl.classList.add("chat-open");
+      document.getElementById("app").classList.add("chat-open");
       
       document.getElementById("chatAvatar").textContent = user.real_name.charAt(0).toUpperCase();
       document.getElementById("chatName").textContent = user.real_name;
-      
-      const items = document.querySelectorAll(".user-list li");
-      items.forEach(li => li.classList.remove("active"));
 
       loadMessages();
     }
 
     document.getElementById("backBtn").onclick = () => {
-      appEl.classList.remove("chat-open");
+      document.getElementById("app").classList.remove("chat-open");
       activeReceiver = null;
       document.getElementById("activeChat").classList.add("hidden");
       document.getElementById("emptyChat").classList.remove("hidden");
@@ -191,11 +317,6 @@
             document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
           }
         })
-        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, payload => {
-          const deletedId = payload.old.id;
-          const msgEl = document.querySelector(`[data-msgid="${deletedId}"]`);
-          if (msgEl) msgEl.remove();
-        })
         .subscribe();
     }
 
@@ -204,7 +325,6 @@
       const div = document.createElement("div");
       const mine = m.sender === me.real_name; 
       div.className = "msg-container" + (mine ? " me" : "");
-      div.dataset.msgid = m.id;
       
       const time = m.ts ? new Date(m.ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
 
@@ -212,19 +332,7 @@
         <div class="msg">
           ${escapeHtml(m.text)}
           <span class="time">${time}</span>
-          <button class="delete-btn" title="Sil" type="button">X</button>
         </div>`;
-
-      const delBtn = div.querySelector(".delete-btn");
-      if (mine || me.is_admin) {
-        delBtn.onclick = async () => {
-          if (confirm("Bu mesajı silmek istediğine emin misin?")) {
-            await supabase.from('messages').delete().eq('id', m.id);
-          }
-        };
-      } else {
-        delBtn.remove();
-      }
       messagesEl.appendChild(div);
     }
 
