@@ -129,30 +129,26 @@
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // DİKKAT: Admin bilgileri artık kodda YOK. Veritabanından kontrol edilecek.
-
+    // GİRİŞ YAPMA (Güvenli RPC Fonksiyonu ile)
     document.getElementById("authBtn").onclick = async () => {
       const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPass").value;
       const errorDiv = document.getElementById("authError");
       errorDiv.textContent = "Kontrol ediliyor...";
 
-      // Veritabanından admin bilgilerini çek
-      const { data, error } = await supabase
-        .from('settings')
-        .select('key, value')
-        .in('key', ['admin_email', 'admin_pass']);
+      // Veritabanını okumak yerine GÜVENLİ FONKSİYONU çağırıyoruz
+      const { data, error } = await supabase.rpc('check_admin_login', { 
+        input_email: email, 
+        input_pass: pass 
+      });
 
-      if (error || !data || data.length < 2) {
-        errorDiv.textContent = "Veritabanı bağlantı hatası!";
+      if (error) {
+        errorDiv.textContent = "Bağlantı hatası! Konsolu kontrol edin.";
+        console.error(error);
         return;
       }
 
-      const dbEmail = data.find(d => d.key === 'admin_email')?.value;
-      const dbPass = data.find(d => d.key === 'admin_pass')?.value;
-
-      // Hem Gmail hem Şifre kontrolü
-      if (email === dbEmail && pass === dbPass) {
+      if (data === true) {
         document.getElementById("loginSection").style.display = "none";
         document.getElementById("adminDashboard").style.display = "flex";
         loadUsers();
@@ -162,6 +158,7 @@
       }
     };
 
+    // KULLANICI EKLEME
     document.getElementById("addUserForm").onsubmit = async (e) => {
       e.preventDefault();
       const code = document.getElementById("adminCode").value.trim();
@@ -187,6 +184,7 @@
       }
     };
 
+    // KULLANICILARI LİSTELEME
     async function loadUsers() {
       const tbody = document.getElementById("userListBody");
       tbody.innerHTML = "";
