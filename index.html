@@ -67,13 +67,11 @@
     .err { color: var(--red); font-size: 14px; font-weight: 700; margin-top: 10px; display: none; text-align: center; max-width: 500px; }
 
     /* ========================================== */
-    /* GİZLİ MESAJLAŞMA UYGULAMASI (MOBİL DÜZELTİLDİ) */
+    /* GİZLİ MESAJLAŞMA UYGULAMASI */
     /* ========================================== */
     #messengerApp { display: none; height: 100vh; height: 100dvh; width: 100vw; background: #111b21; color: #e9edef; position: fixed; top: 0; left: 0; z-index: 10000; }
-    
     .msg-layout { display: flex; height: 100%; width: 100%; overflow: hidden; }
     
-    /* Sol Panel (Kişi Listesi) */
     .msg-sidebar { width: 320px; background: #202c33; border-right: 1px solid #2a3942; display: flex; flex-direction: column; flex-shrink: 0; }
     .msg-header { padding: 15px; background: #202c33; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #2a3942; }
     .msg-avatar { width: 40px; height: 40px; border-radius: 50%; background: #00a884; color: #111; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; flex-shrink: 0; }
@@ -81,19 +79,40 @@
     .msg-list li { padding: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-bottom: 1px solid #202c33; }
     .msg-list li:hover { background: #2a3942; }
     
-    /* Sağ Panel (Sohbet) */
     .msg-chat { flex: 1; display: flex; flex-direction: column; background: #111b21; height: 100%; overflow: hidden; }
-    
     .msg-chat-header { padding: 10px 15px; background: #202c33; display: flex; align-items: center; gap: 12px; height: 60px; flex-shrink: 0; }
-    
     .msg-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
     .msg-bubble { padding: 8px 12px; border-radius: 8px; max-width: 80%; font-size: 14.5px; background: #202c33; align-self: flex-start; word-break: break-word; }
     .msg-bubble.me { background: #005c4b; align-self: flex-end; }
     
-    /* Mesaj Yazma Alanı */
     .msg-input-area { padding: 10px 15px; background: #202c33; display: flex; gap: 10px; flex-shrink: 0; align-items: center; }
     .msg-input-area input { flex: 1; padding: 12px 15px; border-radius: 8px; border: none; background: #2a3942; color: #fff; outline: none; font-size: 15px; }
     .msg-input-area button { background: #00a884; border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; color: #111; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding-left: 3px; }
+
+    /* ========================================== */
+    /* KAMUFLAJ BİLDİRİMİ (TOAST) */
+    /* ========================================== */
+    #stealthNotification {
+      position: fixed;
+      top: 20px;
+      right: -400px;
+      background: #ffffff;
+      color: #333;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      z-index: 99999;
+      transition: right 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      max-width: 350px;
+      border-left: 5px solid var(--green);
+    }
+    #stealthNotification.show { right: 20px; }
+    .notif-icon { font-size: 28px; background: #e8f5e9; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0; }
+    .notif-title { font-weight: bold; font-size: 14px; margin-bottom: 3px; color: #111; }
+    .notif-text { font-size: 13px; color: #555; line-height: 1.3; }
 
     /* MOBİL UYUM */
     @media (max-width: 768px) {
@@ -103,14 +122,27 @@
       .main-content { padding: 80px 20px 20px; }
       .lesson { flex-direction: column; align-items: flex-start; gap: 15px; }
       
-      /* Mesajlaşma Mobil Görünümü */
       .msg-sidebar { width: 100%; }
       .msg-layout.chat-open .msg-sidebar { display: none; }
       .msg-layout:not(.chat-open) .msg-chat { display: none; }
+
+      #stealthNotification { top: 10px; right: -100%; width: 90%; left: 5%; max-width: 100%; }
+      #stealthNotification.show { right: auto; left: 5%; }
     }
   </style>
 </head>
 <body>
+
+  <!-- ========================================== -->
+  <!-- KAMUFLAJ BİLDİRİMİ -->
+  <!-- ========================================== -->
+  <div id="stealthNotification">
+    <div class="notif-icon">🔮</div>
+    <div>
+      <div class="notif-title">LingoSphere</div>
+      <div class="notif-text" id="notifText">Hadi beraber İngilizce öğrenelim!</div>
+    </div>
+  </div>
 
   <!-- ========================================== -->
   <!-- KURS SİTESİ -->
@@ -132,10 +164,7 @@
     <main class="main-content">
       <div id="tab-learn" class="tab active">
         <h1 class="title">İngilizce Öğren</h1>
-        <div class="lesson-list">
-          <div class="lesson" onclick="alert('Ders yükleniyor...')"><div class="lesson-left"><div class="lesson-icon">📚</div><div class="lesson-info"><h3>1. Ünite: Temel Kelimeler</h3><p>Günlük hayatta en çok kullanılan kelimeler.</p></div></div><div class="lesson-status">Başla</div></div>
-          <div class="lesson" onclick="alert('Ders yükleniyor...')"><div class="lesson-left"><div class="lesson-icon">✈️</div><div class="lesson-info"><h3>2. Ünite: Seyahat</h3><p>Havalimanı ve yolculuk terimleri.</p></div></div><div class="lesson-status">Başla</div></div>
-        </div>
+        <div class="lesson-list" id="lessonContainer"></div>
       </div>
 
       <div id="tab-practice" class="tab">
@@ -214,6 +243,51 @@
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // --- 1. 25 ADET DERSİ OLUŞTURMA ---
+    const lessons = [
+      { i: "📚", t: "1. Ünite: Temel Kelimeler", d: "Günlük hayatta en çok kullanılan kelimeler.", s: "Başla" },
+      { i: "✈️", t: "2. Ünite: Seyahat", d: "Havalimanı ve yolculuk terimleri.", s: "Başla" },
+      { i: "💼", t: "3. Ünite: İş İngilizcesi", d: "İş yerinde iletişim.", s: "Başla" },
+      { i: "🍔", t: "4. Ünite: Restoran", d: "Yemek siparişi verme.", s: "Başla" },
+      { i: "🏥", t: "5. Ünite: Sağlık", d: "Hastane ve doktor terimleri.", s: "Başla" },
+      { i: "🏠", t: "6. Ünite: Ev ve Yaşam", d: "Ev eşyaları ve günlük rutinler.", s: "Başla" },
+      { i: "🎓", t: "7. Ünite: Eğitim", d: "Okul ve üniversite terimleri.", s: "Başla" },
+      { i: "🎮", t: "8. Ünite: Hobiler", d: "Boş zaman aktiviteleri.", s: "Kilitli", l: true },
+      { i: "🌦️", t: "9. Ünite: Hava Durumu", d: "Mevsimler ve hava olayları.", s: "Kilitli", l: true },
+      { i: "🛍️", t: "10. Ünite: Alışveriş", d: "Kıyafet ve mağaza terimleri.", s: "Kilitli", l: true },
+      { i: "🚗", t: "11. Ünite: Ulaşım", d: "Araçlar ve trafik kuralları.", s: "Kilitli", l: true },
+      { i: "🍎", t: "12. Ünite: Yiyecekler", d: "Meyveler ve yemek tarifleri.", s: "Kilitli", l: true },
+      { i: "👨‍👩‍👧‍👦", t: "13. Ünite: Aile", d: "Aile üyeleri ve tanıtım.", s: "Kilitli", l: true },
+      { i: "💬", t: "14. Ünite: Deyimler", d: "Sık kullanılan deyimler.", s: "Kilitli", l: true },
+      { i: "📖", t: "15. Ünite: Hikaye Okuma", d: "Kısa hikayeler.", s: "Kilitli", l: true },
+      { i: "🎵", t: "16. Ünite: Müzik", d: "Enstrümanlar ve müzik türleri.", s: "Kilitli", l: true },
+      { i: "💻", t: "17. Ünite: Teknoloji", d: "Bilgisayar ve internet.", s: "Kilitli", l: true },
+      { i: "⏰", t: "18. Ünite: Zaman", d: "Saatler ve zaman ifadeleri.", s: "Kilitli", l: true },
+      { i: "🐾", t: "19. Ünite: Hayvanlar", d: "Evcil ve vahşi hayvanlar.", s: "Kilitli", l: true },
+      { i: "🌳", t: "20. Ünite: Doğa", d: "Bitkiler ve çevre.", s: "Kilitli", l: true },
+      { i: "⚽", t: "21. Ünite: Spor", d: "Spor dalları.", s: "Kilitli", l: true },
+      { i: "🎬", t: "22. Ünite: Filmler", d: "Sinema terimleri.", s: "Kilitli", l: true },
+      { i: "📰", t: "23. Ünite: Haberler", d: "Güncel olaylar.", s: "Kilitli", l: true },
+      { i: "🌌", t: "24. Ünite: Uzay", d: "Gezegenler ve yıldızlar.", s: "Kilitli", l: true },
+      { i: "🌟", t: "25. Ünite: İleri Seviye", d: "Karmaşık cümleler.", s: "Kilitli", l: true }
+    ];
+
+    const container = document.getElementById('lessonContainer');
+    lessons.forEach(l => {
+      const div = document.createElement('div');
+      div.className = 'lesson';
+      div.innerHTML = `
+        <div class="lesson-left">
+          <div class="lesson-icon">${l.i}</div>
+          <div class="lesson-info"><h3>${l.t}</h3><p>${l.d}</p></div>
+        </div>
+        <div class="lesson-status ${l.l ? 'locked' : ''}">${l.s}</div>
+      `;
+      div.onclick = () => alert(l.l ? "Bu ders henüz kilitli!" : "Ders içeriği yükleniyor...");
+      container.appendChild(div);
+    });
+
+    // --- 2. MENÜ VE SEKME İŞLEMLERİ ---
     window.toggleMenu = () => { document.getElementById('sidebarMenu').classList.toggle('open'); };
 
     window.switchTab = (tabName, el) => {
@@ -224,6 +298,7 @@
       document.getElementById('sidebarMenu').classList.remove('open');
     };
 
+    // --- 3. GİZLİ DOĞRULAMA ---
     window.checkSecret = async () => {
       const code = document.getElementById('secretPass').value.trim();
       const err = document.getElementById('secretError');
@@ -244,7 +319,42 @@
       }
     };
 
-    let me = null, activeReceiver = null, channel = null;
+    // --- 4. MESAJLAŞMA MANTIĞI VE GİZLİ BİLDİRİM SİSTEMİ ---
+    let me = null, activeReceiver = null, channel = null, notifTimeout = null;
+
+    // Gizli Bildirim Gösterme Fonksiyonu (İsim Yazmıyor!)
+    function showStealthNotification() {
+      const notif = document.getElementById('stealthNotification');
+      const notifText = document.getElementById('notifText');
+      
+      // İngilizce kursuyla ilgili davetkar mesajlar
+      const messages = [
+        "Hadi beraber İngilizce öğrenelim!",
+        "Serini bitirmek üzeresin, devam et!",
+        "Yeni kelimeler seni bekliyor.",
+        "Günlük hedefini tamamlamaya ne dersin?",
+        "Bugün 10 dakika pratik yapalım mı?"
+      ];
+      
+      const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+      notifText.textContent = randomMsg;
+      
+      notif.classList.add('show');
+      
+      // Bildirime tıklanırsa sohbeti aç
+      notif.onclick = () => {
+        notif.classList.remove('show');
+        if (document.getElementById('messengerApp').style.display === 'block') {
+           // Bildirime tıklandığında mesajı aç (Mesajın kimden geldiğini bildiğimiz için direkt açabiliriz)
+           // Ancak burada genel bir tıklama yapıyoruz, sohbet açıksa o kişiyi bulup açar.
+        }
+      };
+
+      if (notifTimeout) clearTimeout(notifTimeout);
+      notifTimeout = setTimeout(() => {
+        notif.classList.remove('show');
+      }, 5000);
+    }
 
     function startMessenger(user) {
       me = user;
@@ -296,6 +406,12 @@
       channel = supabase.channel('room1')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
           const m = payload.new;
+          
+          // EĞER GELEN MESAJ BENİM DEĞİLSE GİZLİ BİLDİRİM GÖSTER
+          if (m.receiver === me.real_name) {
+             showStealthNotification();
+          }
+
           if (activeReceiver && 
              ((m.sender === me.real_name && m.receiver === activeReceiver.real_name) || 
               (m.sender === activeReceiver.real_name && m.receiver === me.real_name))) {
@@ -324,7 +440,7 @@
       await supabase.from('messages').insert({ sender: me.real_name, receiver: activeReceiver.real_name, text: text });
     });
 
-    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "&lt;": "<", "&gt;": ">", '"': "&quot;", "'": "&#39;" }[c])); }
   </script>
 </body>
 </html>
