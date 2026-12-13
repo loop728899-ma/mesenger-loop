@@ -129,21 +129,36 @@
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // BURAYA KENDİ GMAIL VE ŞİFRENİ YAZ
-    const ADMIN_EMAIL = "senin_gmail_adresin@gmail.com"; 
-    const ADMIN_PASS = "admin123"; 
+    // DİKKAT: Admin bilgileri artık kodda YOK. Veritabanından kontrol edilecek.
 
-    document.getElementById("authBtn").onclick = () => {
+    document.getElementById("authBtn").onclick = async () => {
       const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPass").value;
-      
+      const errorDiv = document.getElementById("authError");
+      errorDiv.textContent = "Kontrol ediliyor...";
+
+      // Veritabanından admin bilgilerini çek
+      const { data, error } = await supabase
+        .from('settings')
+        .select('key, value')
+        .in('key', ['admin_email', 'admin_pass']);
+
+      if (error || !data || data.length < 2) {
+        errorDiv.textContent = "Veritabanı bağlantı hatası!";
+        return;
+      }
+
+      const dbEmail = data.find(d => d.key === 'admin_email')?.value;
+      const dbPass = data.find(d => d.key === 'admin_pass')?.value;
+
       // Hem Gmail hem Şifre kontrolü
-      if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+      if (email === dbEmail && pass === dbPass) {
         document.getElementById("loginSection").style.display = "none";
         document.getElementById("adminDashboard").style.display = "flex";
         loadUsers();
+        errorDiv.textContent = "";
       } else {
-        document.getElementById("authError").textContent = "Hatalı Gmail veya Şifre!";
+        errorDiv.textContent = "Hatalı Gmail veya Şifre!";
       }
     };
 
