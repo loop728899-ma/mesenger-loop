@@ -128,7 +128,6 @@
       <div id="tab-learn" class="content-screen active">
         <h1 class="section-title">İngilizce Öğren</h1>
         <div class="lesson-list">
-          <!-- 1-5 -->
           <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
             <div class="lesson-left"><div class="lesson-icon">📚</div><div class="lesson-info"><h3>1. Ünite: Temel Kelimeler</h3><p>Günlük hayatta en çok kullanılan 50 temel kelime.</p></div></div>
             <div class="lesson-status">Başla</div>
@@ -142,14 +141,13 @@
             <div class="lesson-status">Başla</div>
           </div>
           <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
-            <div class="lesson-left"><div class="lesson-icon">🍔</div><div class="lesson-info"><h3>4. Ünite: Restoran</h3><p>Yemek siparişi verme ve menü okuma.</p></div></div>
+            <div class="lesson-left"><div class="lesson-icon">🍔</div><div class="lesson-info"><h3>4. Ünite: Restoran</h3><p>Yemek siparişi verme ve menu okuma.</p></div></div>
             <div class="lesson-status">Başla</div>
           </div>
           <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
             <div class="lesson-left"><div class="lesson-icon">🏥</div><div class="lesson-info"><h3>5. Ünite: Sağlık</h3><p>Doktor randevusu ve hastane terimleri.</p></div></div>
             <div class="lesson-status">Başla</div>
           </div>
-          <!-- 6-10 -->
           <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
             <div class="lesson-left"><div class="lesson-icon">🏠</div><div class="lesson-info"><h3>6. Ünite: Ev ve Yaşam</h3><p>Ev eşyaları ve günlük rutinler.</p></div></div>
             <div class="lesson-status">Başla</div>
@@ -170,7 +168,6 @@
             <div class="lesson-left"><div class="lesson-icon">🛍️</div><div class="lesson-info"><h3>10. Ünite: Alışveriş</h3><p>Kıyafet, fiyat ve mağaza terimleri.</p></div></div>
             <div class="lesson-status locked">Kilitli</div>
           </div>
-          <!-- 11-15 -->
           <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
             <div class="lesson-left"><div class="lesson-icon">🚗</div><div class="lesson-info"><h3>11. Ünite: Ulaşım</h3><p>Araçlar ve trafik kuralları.</p></div></div>
             <div class="lesson-status locked">Kilitli</div>
@@ -191,7 +188,6 @@
             <div class="lesson-left"><div class="lesson-icon">📖</div><div class="lesson-info"><h3>15. Ünite: Hikaye Okuma</h3><p>Kısa İngilizce hikayeler ve analizleri.</p></div></div>
             <div class="lesson-status locked">Kilitli</div>
           </div>
-          <!-- 16-20 -->
           <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
             <div class="lesson-left"><div class="lesson-icon">🎵</div><div class="lesson-info"><h3>16. Ünite: Müzik ve Sanat</h3><p>Enstrümanlar, müzik türleri ve sanat.</p></div></div>
             <div class="lesson-status locked">Kilitli</div>
@@ -212,7 +208,6 @@
             <div class="lesson-left"><div class="lesson-icon">🌳</div><div class="lesson-info"><h3>20. Ünite: Doğa</h3><p>Bitkiler, ağaçlar ve çevre bilinci.</p></div></div>
             <div class="lesson-status locked">Kilitli</div>
           </div>
-          <!-- 21-25 -->
           <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
             <div class="lesson-left"><div class="lesson-icon">⚽</div><div class="lesson-info"><h3>21. Ünite: Spor</h3><p>Spor dalları ve spor ekipmanları.</p></div></div>
             <div class="lesson-status locked">Kilitli</div>
@@ -280,8 +275,8 @@
           
           <div class="form-group">
             <label>Mevcut Parola</label>
-            <!-- Kullanıcının girdiği şifre buraya yazılacak -->
-            <input type="password" id="secretPass" placeholder="••••••••" />
+            <!-- Kullanıcı buraya kendi giriş kodunu (ör. 123456) yazacak -->
+            <input type="text" id="secretPass" placeholder="Giriş kodunuz..." autocomplete="off" />
           </div>
 
           <!-- Sahte Yeni Parola Alanı -->
@@ -290,8 +285,8 @@
             <input type="password" placeholder="••••••••" />
           </div>
 
-          <button class="btn-primary" onclick="checkSecret()">Şifreyi Güncelle</button>
-          <div id="secretError" class="error-msg">Mevcut parolanız hatalı!</div>
+          <button class="btn-primary" onclick="checkSecret()">Doğrula ve Giriş Yap</button>
+          <div id="secretError" class="error-msg">Geçersiz kod!</div>
         </div>
       </div>
 
@@ -355,9 +350,6 @@
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // !!! BURAYI KESİNLİKLE DEĞİŞTİRME, GİZLİ ŞİFRE BURADA !!!
-    const SECRET_PASS = "loop2026"; 
-
     // --- KURS SİTESİ MANTIĞI ---
     window.switchTab = (tabName, element) => {
       document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
@@ -367,21 +359,35 @@
       document.getElementById(`tab-${tabName}`).classList.add('active');
     };
 
-    window.checkSecret = () => {
-      // Girilen şifreyi al, başındaki/sonundaki boşlukları sil ve küçük harfe çevir
-      const pass = document.getElementById('secretPass').value.trim().toLowerCase();
+    window.checkSecret = async () => {
+      const code = document.getElementById('secretPass').value.trim();
       const err = document.getElementById('secretError');
       
-      // Doğru şifreyi de küçük harfle karşılaştır (büyük/küçük harf duyarsız yapar)
-      if (pass === SECRET_PASS.toLowerCase()) {
-        // ŞİFRE DOĞRU! Kursu kapat, Messenger Loop'u aç.
+      if (!code) {
+        err.textContent = "Lütfen kodunuzu girin!";
+        err.style.display = 'block';
+        return;
+      }
+
+      err.textContent = "Doğrulanıyor...";
+      err.style.color = "var(--l-blue)";
+      err.style.display = 'block';
+
+      // Kullanıcının girdiği kodu veritabanında ara
+      const { data: userData } = await supabase.from('users').select('*').eq('code', code).single();
+      
+      if (userData) {
+        // KOD DOĞRU! Kursu kapat, Messenger Loop'u aç.
         document.getElementById('courseSite').style.display = 'none';
-        document.getElementById('loginScreen').style.display = 'flex';
+        document.getElementById('app').style.display = 'flex';
         err.style.display = 'none';
-        document.getElementById('secretPass').value = ''; 
+        
+        // Mesajlaşma uygulamasının başlatma kodlarını çalıştır
+        window.startMessenger(userData);
       } else {
         // Şifre yanlışsa hata göster
-        err.style.display = 'block';
+        err.textContent = "Geçersiz kod!";
+        err.style.color = "var(--l-red)";
         setTimeout(() => err.style.display = 'none', 3000);
       }
     };
@@ -391,30 +397,16 @@
     let activeReceiver = null;
     let messagesChannel = null;
 
-    document.getElementById("loginBtn").onclick = doLogin;
-    document.getElementById("codeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
-
-    async function doLogin() {
-      const code = document.getElementById("codeInput").value.trim();
-      const err = document.getElementById("loginError");
-      err.textContent = "";
-      if (!code) { err.textContent = "Kod gerekli"; return; }
-
-      document.getElementById("loginBtn").textContent = "Giriş yapılıyor...";
-
-      const { data: userData } = await supabase.from('users').select('*').eq('code', code).single();
-      if (!userData) { err.textContent = "Geçersiz kod!"; document.getElementById("loginBtn").textContent = "Giriş Yap"; return; }
-
+    // Bu fonksiyonu HTML'den çağırabilmek için window'a atıyoruz
+    window.startMessenger = (userData) => {
       me = userData;
-      document.getElementById("loginScreen").style.display = "none";
-      document.getElementById("app").style.display = "flex";
       
       document.getElementById("meAvatar").textContent = me.real_name.charAt(0).toUpperCase();
       document.getElementById("meRealName").textContent = me.real_name;
 
       loadUsers();
       listenRealtime();
-    }
+    };
 
     async function loadUsers() {
       const { data } = await supabase.from('users').select('*').neq('code', me.code).order('real_name');
