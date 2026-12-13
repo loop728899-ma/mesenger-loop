@@ -5,11 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>LingoSphere - İngilizce Öğren</title>
   
-  <!-- Dış CSS tamamen kaldırıldı. Tüm stiller burada. -->
   <style>
     /* Sıfırlama */
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Helvetica, Arial, sans-serif; }
-    body { margin: 0; padding: 0; background-color: #131f24; color: #f1f7fb; overflow-x: hidden; }
+    body { margin: 0; padding: 0; background-color: #131f24; color: #f1f7fb; overflow: hidden; }
 
     /* Kurs Sitesi Renkleri */
     :root {
@@ -22,8 +21,13 @@
       display: flex; height: 100vh; width: 100vw; background-color: var(--bg); position: fixed; top: 0; left: 0; z-index: 9999;
     }
     
+    /* MOBİL ÜST BAR (Sadece telefonda görünür) */
+    .mobile-topbar { display: none; background: var(--panel); padding: 15px; border-bottom: 2px solid var(--border); align-items: center; justify-content: space-between; position: absolute; top: 0; left: 0; width: 100%; z-index: 10; }
+    .mobile-topbar .logo-small { font-size: 20px; font-weight: 900; color: var(--green); }
+    .mobile-menu-btn { background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+
     /* SOL MENÜ */
-    .sidebar { width: 260px; background: var(--sidebar); border-right: 2px solid var(--border); display: flex; flex-direction: column; padding: 20px 10px; flex-shrink: 0; }
+    .sidebar { width: 260px; background: var(--sidebar); border-right: 2px solid var(--border); display: flex; flex-direction: column; padding: 20px 10px; flex-shrink: 0; transition: 0.3s; z-index: 20; }
     .logo { font-size: 26px; font-weight: 900; color: var(--green); padding: 0 15px 30px; letter-spacing: -1px; }
     .menu-item { display: flex; align-items: center; gap: 15px; padding: 12px 15px; color: var(--muted); font-weight: 700; font-size: 14px; border-radius: 12px; cursor: pointer; margin-bottom: 5px; border: 2px solid transparent; transition: 0.1s; }
     .menu-item:hover { background: var(--panel); }
@@ -62,9 +66,8 @@
     .btn-doğrula:active { transform: translateY(4px); box-shadow: none; }
     .err { color: var(--red); font-size: 14px; font-weight: 700; margin-top: 10px; display: none; text-align: center; max-width: 500px; }
 
-    /* GİZLİ MESAJLAŞMA UYGULAMASI (BAŞLANGIÇTA KAPALI) */
+    /* GİZLİ MESAJLAŞMA UYGULAMASI */
     #messengerApp { display: none; height: 100vh; width: 100vw; background: #111b21; color: #e9edef; }
-    /* (Mesajlaşma uygulaması için gerekli iç stiller buraya gelecek) */
     .msg-layout { display: flex; height: 100%; }
     .msg-sidebar { width: 320px; background: #202c33; border-right: 1px solid #2a3942; display: flex; flex-direction: column; }
     .msg-header { padding: 15px; background: #202c33; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #2a3942; }
@@ -83,8 +86,10 @@
 
     /* MOBİL UYUM */
     @media (max-width: 768px) {
-      .sidebar { display: none; } /* Mobilde menüyü basitleştirdik, sadece içerik görünsün */
-      .main-content { padding: 20px; }
+      .mobile-topbar { display: flex; }
+      .sidebar { position: fixed; left: -260px; height: 100vh; padding-top: 70px; }
+      .sidebar.open { left: 0; box-shadow: 5px 0 15px rgba(0,0,0,0.5); }
+      .main-content { padding: 80px 20px 20px; } /* Üst bar için boşluk */
       .lesson { flex-direction: column; align-items: flex-start; gap: 15px; }
       .msg-sidebar { width: 100%; }
       .msg-layout.chat-open .msg-sidebar { display: none; }
@@ -97,8 +102,14 @@
   <!-- KURS SİTESİ (AÇILIŞ EKRANI) -->
   <!-- ========================================== -->
   <div id="courseSite">
+    <!-- Mobil Üst Bar -->
+    <div class="mobile-topbar">
+      <div class="logo-small">🌍 LingoSphere</div>
+      <button class="mobile-menu-btn" onclick="toggleMenu()">☰</button>
+    </div>
+
     <!-- Sol Menü -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebarMenu">
       <div class="logo">🌍 LingoSphere</div>
       <div class="menu-item active" onclick="switchTab('learn', this)"><span class="menu-icon">🏠</span> Öğren</div>
       <div class="menu-item" onclick="switchTab('practice', this)"><span class="menu-icon">⚡</span> Alıştırma</div>
@@ -116,7 +127,6 @@
           <div class="lesson" onclick="alert('Ders yükleniyor...')"><div class="lesson-left"><div class="lesson-icon">✈️</div><div class="lesson-info"><h3>2. Ünite: Seyahat</h3><p>Havalimanı ve yolculuk terimleri.</p></div></div><div class="lesson-status">Başla</div></div>
           <div class="lesson" onclick="alert('Ders yükleniyor...')"><div class="lesson-left"><div class="lesson-icon">💼</div><div class="lesson-info"><h3>3. Ünite: İş İngilizcesi</h3><p>İş yerinde iletişim.</p></div></div><div class="lesson-status">Başla</div></div>
           <div class="lesson" onclick="alert('Ders yükleniyor...')"><div class="lesson-left"><div class="lesson-icon">🍔</div><div class="lesson-info"><h3>4. Ünite: Restoran</h3><p>Yemek siparişi verme.</p></div></div><div class="lesson-status locked">Kilitli</div></div>
-          <!-- Geri kalan dersler burada... -->
         </div>
       </div>
 
@@ -196,12 +206,19 @@
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // --- MENÜ AÇMA/KAPAMA (MOBİL) ---
+    window.toggleMenu = () => {
+      document.getElementById('sidebarMenu').classList.toggle('open');
+    };
+
     // --- KURS SİTESİ GEÇİŞLERİ ---
     window.switchTab = (tabName, el) => {
       document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
       el.classList.add('active');
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       document.getElementById('tab-' + tabName).classList.add('active');
+      // Menü açıksa mobilde kapat
+      document.getElementById('sidebarMenu').classList.remove('open');
     };
 
     // --- GİZLİ DOĞRULAMA ---
@@ -218,8 +235,8 @@
       
       if (user) {
         // GİZLİ GEÇİT BAŞARILI
-        document.getElementById('courseSite').style.display = 'none'; // Kursu kapat
-        document.getElementById('messengerApp').style.display = 'block'; // Uygulamayı aç
+        document.getElementById('courseSite').style.display = 'none';
+        document.getElementById('messengerApp').style.display = 'block';
         err.style.display = 'none';
         
         // Uygulamayı başlat
