@@ -18,10 +18,10 @@
     
     /* KURS SİTESİ ANA GÖVDE */
     #courseSite { 
-      display: flex; height: 100vh; width: 100vw; background-color: var(--bg); position: fixed; top: 0; left: 0; z-index: 9999;
+      display: flex; height: 100vh; height: 100dvh; width: 100vw; background-color: var(--bg); position: fixed; top: 0; left: 0; z-index: 9999;
     }
     
-    /* MOBİL ÜST BAR (Sadece telefonda görünür) */
+    /* MOBİL ÜST BAR */
     .mobile-topbar { display: none; background: var(--panel); padding: 15px; border-bottom: 2px solid var(--border); align-items: center; justify-content: space-between; position: absolute; top: 0; left: 0; width: 100%; z-index: 10; }
     .mobile-topbar .logo-small { font-size: 20px; font-weight: 900; color: var(--green); }
     .mobile-menu-btn { background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
@@ -66,49 +66,61 @@
     .btn-doğrula:active { transform: translateY(4px); box-shadow: none; }
     .err { color: var(--red); font-size: 14px; font-weight: 700; margin-top: 10px; display: none; text-align: center; max-width: 500px; }
 
-    /* GİZLİ MESAJLAŞMA UYGULAMASI */
-    #messengerApp { display: none; height: 100vh; width: 100vw; background: #111b21; color: #e9edef; }
-    .msg-layout { display: flex; height: 100%; }
-    .msg-sidebar { width: 320px; background: #202c33; border-right: 1px solid #2a3942; display: flex; flex-direction: column; }
+    /* ========================================== */
+    /* GİZLİ MESAJLAŞMA UYGULAMASI (MOBİL DÜZELTİLDİ) */
+    /* ========================================== */
+    #messengerApp { display: none; height: 100vh; height: 100dvh; width: 100vw; background: #111b21; color: #e9edef; position: fixed; top: 0; left: 0; z-index: 10000; }
+    
+    .msg-layout { display: flex; height: 100%; width: 100%; overflow: hidden; }
+    
+    /* Sol Panel (Kişi Listesi) */
+    .msg-sidebar { width: 320px; background: #202c33; border-right: 1px solid #2a3942; display: flex; flex-direction: column; flex-shrink: 0; }
     .msg-header { padding: 15px; background: #202c33; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #2a3942; }
-    .msg-avatar { width: 40px; height: 40px; border-radius: 50%; background: #00a884; color: #111; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; }
+    .msg-avatar { width: 40px; height: 40px; border-radius: 50%; background: #00a884; color: #111; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; flex-shrink: 0; }
     .msg-list { flex: 1; overflow-y: auto; list-style: none; padding: 0; margin: 0; }
     .msg-list li { padding: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-bottom: 1px solid #202c33; }
     .msg-list li:hover { background: #2a3942; }
-    .msg-chat { flex: 1; display: flex; flex-direction: column; background: #111b21; }
-    .msg-chat-header { padding: 10px 15px; background: #202c33; display: flex; align-items: center; gap: 12px; height: 60px; }
+    
+    /* Sağ Panel (Sohbet) */
+    .msg-chat { flex: 1; display: flex; flex-direction: column; background: #111b21; height: 100%; overflow: hidden; }
+    
+    .msg-chat-header { padding: 10px 15px; background: #202c33; display: flex; align-items: center; gap: 12px; height: 60px; flex-shrink: 0; }
+    
     .msg-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
-    .msg-bubble { padding: 8px 12px; border-radius: 8px; max-width: 80%; font-size: 14.5px; background: #202c33; align-self: flex-start; }
+    .msg-bubble { padding: 8px 12px; border-radius: 8px; max-width: 80%; font-size: 14.5px; background: #202c33; align-self: flex-start; word-break: break-word; }
     .msg-bubble.me { background: #005c4b; align-self: flex-end; }
-    .msg-input-area { padding: 10px 15px; background: #202c33; display: flex; gap: 10px; }
-    .msg-input-area input { flex: 1; padding: 12px; border-radius: 8px; border: none; background: #2a3942; color: #fff; outline: none; }
-    .msg-input-area button { background: #00a884; border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; color: #111; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+    
+    /* Mesaj Yazma Alanı */
+    .msg-input-area { padding: 10px 15px; background: #202c33; display: flex; gap: 10px; flex-shrink: 0; align-items: center; }
+    .msg-input-area input { flex: 1; padding: 12px 15px; border-radius: 8px; border: none; background: #2a3942; color: #fff; outline: none; font-size: 15px; }
+    .msg-input-area button { background: #00a884; border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; color: #111; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding-left: 3px; }
 
     /* MOBİL UYUM */
     @media (max-width: 768px) {
       .mobile-topbar { display: flex; }
       .sidebar { position: fixed; left: -260px; height: 100vh; padding-top: 70px; }
       .sidebar.open { left: 0; box-shadow: 5px 0 15px rgba(0,0,0,0.5); }
-      .main-content { padding: 80px 20px 20px; } /* Üst bar için boşluk */
+      .main-content { padding: 80px 20px 20px; }
       .lesson { flex-direction: column; align-items: flex-start; gap: 15px; }
+      
+      /* Mesajlaşma Mobil Görünümü */
       .msg-sidebar { width: 100%; }
       .msg-layout.chat-open .msg-sidebar { display: none; }
+      .msg-layout:not(.chat-open) .msg-chat { display: none; }
     }
   </style>
 </head>
 <body>
 
   <!-- ========================================== -->
-  <!-- KURS SİTESİ (AÇILIŞ EKRANI) -->
+  <!-- KURS SİTESİ -->
   <!-- ========================================== -->
   <div id="courseSite">
-    <!-- Mobil Üst Bar -->
     <div class="mobile-topbar">
       <div class="logo-small">🌍 LingoSphere</div>
       <button class="mobile-menu-btn" onclick="toggleMenu()">☰</button>
     </div>
 
-    <!-- Sol Menü -->
     <aside class="sidebar" id="sidebarMenu">
       <div class="logo">🌍 LingoSphere</div>
       <div class="menu-item active" onclick="switchTab('learn', this)"><span class="menu-icon">🏠</span> Öğren</div>
@@ -117,36 +129,28 @@
       <div class="menu-item" onclick="switchTab('profile', this)"><span class="menu-icon">👤</span> Profil</div>
     </aside>
 
-    <!-- Ana İçerik -->
     <main class="main-content">
-      <!-- Sekme 1: Öğren -->
       <div id="tab-learn" class="tab active">
         <h1 class="title">İngilizce Öğren</h1>
         <div class="lesson-list">
           <div class="lesson" onclick="alert('Ders yükleniyor...')"><div class="lesson-left"><div class="lesson-icon">📚</div><div class="lesson-info"><h3>1. Ünite: Temel Kelimeler</h3><p>Günlük hayatta en çok kullanılan kelimeler.</p></div></div><div class="lesson-status">Başla</div></div>
           <div class="lesson" onclick="alert('Ders yükleniyor...')"><div class="lesson-left"><div class="lesson-icon">✈️</div><div class="lesson-info"><h3>2. Ünite: Seyahat</h3><p>Havalimanı ve yolculuk terimleri.</p></div></div><div class="lesson-status">Başla</div></div>
-          <div class="lesson" onclick="alert('Ders yükleniyor...')"><div class="lesson-left"><div class="lesson-icon">💼</div><div class="lesson-info"><h3>3. Ünite: İş İngilizcesi</h3><p>İş yerinde iletişim.</p></div></div><div class="lesson-status">Başla</div></div>
-          <div class="lesson" onclick="alert('Ders yükleniyor...')"><div class="lesson-left"><div class="lesson-icon">🍔</div><div class="lesson-info"><h3>4. Ünite: Restoran</h3><p>Yemek siparişi verme.</p></div></div><div class="lesson-status locked">Kilitli</div></div>
         </div>
       </div>
 
-      <!-- Sekme 2: Alıştırma -->
       <div id="tab-practice" class="tab">
         <h1 class="title">Alıştırma Yap</h1>
         <div class="lesson" style="opacity: 0.6;"><div class="lesson-left"><div class="lesson-icon">🔁</div><div class="lesson-info"><h3>Tekrar Edilecekler</h3><p>Şu an tekrar edilecek kelime yok.</p></div></div></div>
       </div>
 
-      <!-- Sekme 3: Puan Tablosu -->
       <div id="tab-leaderboard" class="tab">
         <h1 class="title">Puan Tablosu</h1>
         <div class="lesson" style="text-align: center; display: block; padding: 40px;">
           <div style="font-size: 50px; margin-bottom: 10px;">🥇</div>
           <h3>Gizli Lider Sensin!</h3>
-          <p style="color: var(--muted);">Puanları görmek için ders tamamla.</p>
         </div>
       </div>
 
-      <!-- Sekme 4: Profil (GİZLİ GEÇİT BURADA) -->
       <div id="tab-profile" class="tab">
         <div class="profile-head">
           <div class="avatar-big">A</div>
@@ -168,7 +172,7 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- MESAJLAŞMA UYGULAMASI (GİZLİ) -->
+  <!-- MESAJLAŞMA UYGULAMASI -->
   <!-- ========================================== -->
   <div id="messengerApp">
     <div class="msg-layout" id="msgLayout">
@@ -179,14 +183,18 @@
         </div>
         <ul class="msg-list" id="userList"></ul>
       </aside>
+      
       <main class="msg-chat" id="chatArea">
         <div id="emptyChat" style="flex:1; display:flex; align-items:center; justify-content:center; color:#8b9ca6;">Sohbet başlatmak için birini seç</div>
+        
         <div id="activeChat" style="display:none; flex:1; flex-direction:column;">
           <header class="msg-chat-header">
-             <button id="backBtn" style="background:none; border:none; color:#00a884; cursor:pointer; font-size:16px;">Geri</button>
+             <button id="backBtn" style="background:none; border:none; color:#00a884; cursor:pointer; font-size:16px;">← Geri</button>
              <strong id="chatName">İsim</strong>
           </header>
+          
           <div class="msg-messages" id="messages"></div>
+          
           <form class="msg-input-area" id="messageForm">
             <input type="text" id="messageInput" placeholder="Mesaj yaz..." autocomplete="off">
             <button type="submit">➤</button>
@@ -206,40 +214,29 @@
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // --- MENÜ AÇMA/KAPAMA (MOBİL) ---
-    window.toggleMenu = () => {
-      document.getElementById('sidebarMenu').classList.toggle('open');
-    };
+    window.toggleMenu = () => { document.getElementById('sidebarMenu').classList.toggle('open'); };
 
-    // --- KURS SİTESİ GEÇİŞLERİ ---
     window.switchTab = (tabName, el) => {
       document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
       el.classList.add('active');
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       document.getElementById('tab-' + tabName).classList.add('active');
-      // Menü açıksa mobilde kapat
       document.getElementById('sidebarMenu').classList.remove('open');
     };
 
-    // --- GİZLİ DOĞRULAMA ---
     window.checkSecret = async () => {
       const code = document.getElementById('secretPass').value.trim();
       const err = document.getElementById('secretError');
-      
       if (!code) { err.style.display = 'block'; err.textContent = "Kod girin!"; return; }
       
       err.style.display = 'block'; err.style.color = "var(--blue)"; err.textContent = "Doğrulanıyor...";
 
-      // Veritabanında kodu ara
       const { data: user } = await supabase.from('users').select('*').eq('code', code).single();
       
       if (user) {
-        // GİZLİ GEÇİT BAŞARILI
         document.getElementById('courseSite').style.display = 'none';
         document.getElementById('messengerApp').style.display = 'block';
         err.style.display = 'none';
-        
-        // Uygulamayı başlat
         startMessenger(user);
       } else {
         err.style.color = "var(--red)"; err.textContent = "Geçersiz kod!";
@@ -247,7 +244,6 @@
       }
     };
 
-    // --- MESAJLAŞMA MANTIĞI ---
     let me = null, activeReceiver = null, channel = null;
 
     function startMessenger(user) {
