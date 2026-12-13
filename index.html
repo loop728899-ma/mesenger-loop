@@ -4,20 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>LingoSphere - İngilizce Öğren</title>
-  <link rel="stylesheet" href="style.css" />
+  
+  <!-- Dış CSS'i buradan kaldırdık ki kurs tasarımını bozmasın -->
   
   <style>
+    /* Sıfırlama ve Font */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Helvetica, Arial, sans-serif; }
+    body { margin: 0; padding: 0; overflow-x: hidden; }
+
+    /* LingoSphere Kurs Sitesi Değişkenleri */
     :root {
       --l-bg: #131f24; --l-panel: #202f36; --l-sidebar: #1a2a31;
       --l-border: #37464f; --l-text: #f1f7fb; --l-muted: #8b9ca6;
       --l-green: #58cc02; --l-blue: #1cb0f6; --l-purple: #ce82ff; --l-red: #ff4b4b;
     }
     
-    body { background-color: var(--l-bg); color: var(--l-text); font-family: "din-round", "Segoe UI", sans-serif; }
-    #loginScreen, #app { display: none !important; }
+    /* Kurs Sitesi Ana Gövdesi */
+    .course-wrapper { 
+      background-color: var(--l-bg) !important; 
+      color: var(--l-text); 
+      min-height: 100vh; 
+      display: flex; 
+      width: 100vw; 
+      position: absolute; 
+      top: 0; 
+      left: 0; 
+      z-index: 9999; 
+    }
     
-    /* KURS SİTESİ LAYOUT */
-    .course-layout { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+    /* Uygulama Kısımları (Gizli Başlar) */
+    #loginScreen, #app { display: none !important; }
     
     /* SOL MENÜ */
     .course-sidebar { width: 260px; background: var(--l-sidebar); border-right: 2px solid var(--l-border); display: flex; flex-direction: column; padding: 20px 10px; flex-shrink: 0; }
@@ -28,7 +44,7 @@
     .menu-icon { font-size: 20px; }
     
     /* SAĞ İÇERİK ALANI */
-    .course-main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+    .course-main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; height: 100vh; }
     
     /* ÜST BAR (Mobil / Tablet) */
     .course-topbar { display: none; background: var(--l-panel); padding: 15px; border-bottom: 2px solid var(--l-border); align-items: center; gap: 15px; }
@@ -37,28 +53,14 @@
     /* İÇERİK EKRANLARI */
     .content-screen { display: none; padding: 40px; max-width: 1000px; margin: 0 auto; width: 100%; }
     .content-screen.active { display: block; animation: fadeIn 0.3s; }
-    
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     
     /* DERS KARTLARI (ALT ALTA GÖRÜNÜM) */
     .section-title { font-size: 24px; font-weight: 800; margin-bottom: 20px; color: var(--l-text); }
     .lesson-list { display: flex; flex-direction: column; gap: 15px; width: 100%; }
-    
-    .lesson-card { 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      background: var(--l-panel); 
-      border: 2px solid var(--l-border); 
-      border-radius: 16px; 
-      padding: 20px 25px; 
-      cursor: pointer; 
-      transition: 0.2s; 
-      box-shadow: 0 4px 0 var(--l-border); 
-    }
+    .lesson-card { display: flex; justify-content: space-between; align-items: center; background: var(--l-panel); border: 2px solid var(--l-border); border-radius: 16px; padding: 20px 25px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 0 var(--l-border); }
     .lesson-card:hover { transform: translateY(-2px); border-color: var(--l-blue); }
     .lesson-card:active { transform: translateY(2px); box-shadow: none; }
-    
     .lesson-left { display: flex; align-items: center; gap: 20px; }
     .lesson-icon { font-size: 32px; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; background: var(--l-bg); border-radius: 12px; border: 2px solid var(--l-border); }
     .lesson-info h3 { font-size: 18px; font-weight: 800; margin-bottom: 5px; color: var(--l-text); }
@@ -66,10 +68,10 @@
     .lesson-status { background: var(--l-green); color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 800; box-shadow: 0 2px 0 #46a302; }
     .lesson-status.locked { background: var(--l-border); color: var(--l-muted); box-shadow: none; }
 
-    /* PROFİL EKRANI (GİZLİ ŞİFRE BURADA) */
+    /* PROFİL EKRANI */
     .profile-header { display: flex; align-items: center; gap: 20px; margin-bottom: 40px; border-bottom: 2px solid var(--l-border); padding-bottom: 20px; }
     .profile-avatar-big { width: 100px; height: 100px; background: var(--l-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; color: #fff; border: 4px solid var(--l-panel); }
-    .profile-info h2 { font-size: 28px; margin-bottom: 5px; }
+    .profile-info h2 { font-size: 28px; margin-bottom: 5px; color: var(--l-text); }
     .profile-info p { color: var(--l-muted); font-size: 14px; }
     
     .form-group { margin-bottom: 20px; max-width: 500px; }
@@ -77,6 +79,7 @@
     .form-group input { width: 100%; padding: 15px; background: var(--l-panel); border: 2px solid var(--l-border); border-radius: 12px; color: var(--l-text); font-size: 16px; outline: none; transition: 0.2s; }
     .form-group input:focus { border-color: var(--l-blue); }
     .form-group input[type="password"] { letter-spacing: 3px; }
+    
     .btn-primary { background: var(--l-green); color: #fff; border: none; padding: 15px 30px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #46a302; transition: 0.1s; text-transform: uppercase; width: 100%; max-width: 500px; }
     .btn-primary:active { transform: translateY(4px); box-shadow: none; }
     
@@ -98,7 +101,7 @@
   <!-- ========================================== -->
   <!-- KAMUFLAJ: İNGİLİZCE KURS SİTESİ (LINGOSPHERE) -->
   <!-- ========================================== -->
-  <div class="course-layout" id="courseSite">
+  <div class="course-wrapper" id="courseSite">
     <!-- Sol Menü -->
     <aside class="course-sidebar" id="courseSidebar">
       <div class="course-logo">🌍 LingoSphere</div>
@@ -124,7 +127,7 @@
         <div style="font-weight: 800; color: var(--l-green);">LingoSphere</div>
       </header>
 
-      <!-- SEKME 1: ÖĞREN (25 ADET DERS) -->
+      <!-- SEKME 1: ÖĞREN -->
       <div id="tab-learn" class="content-screen active">
         <h1 class="section-title">İngilizce Öğren</h1>
         <div class="lesson-list">
@@ -141,7 +144,7 @@
             <div class="lesson-status">Başla</div>
           </div>
           <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
-            <div class="lesson-left"><div class="lesson-icon">🍔</div><div class="lesson-info"><h3>4. Ünite: Restoran</h3><p>Yemek siparişi verme ve menu okuma.</p></div></div>
+            <div class="lesson-left"><div class="lesson-icon">🍔</div><div class="lesson-info"><h3>4. Ünite: Restoran</h3><p>Yemek siparişi verme ve menü okuma.</p></div></div>
             <div class="lesson-status">Başla</div>
           </div>
           <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
@@ -248,7 +251,7 @@
         </div>
       </div>
 
-      <!-- SEKME 4: PROFİL (GİZLİ GEÇİT BURADA) -->
+      <!-- SEKME 4: PROFİL (GİZLİ GEÇİT) -->
       <div id="tab-profile" class="content-screen">
         <div class="profile-header">
           <div class="profile-avatar-big">A</div>
@@ -269,23 +272,22 @@
           <input type="email" value="ogrenci@lingosphere.com" readonly style="opacity: 0.7; cursor: not-allowed;">
         </div>
         
-        <!-- GİZLİ ŞİFRE GİRİŞİ -->
         <div style="border-top: 2px dashed var(--l-border); margin: 40px 0; padding-top: 30px;">
           <h3 style="margin-bottom: 20px; font-size: 18px;">Güvenlik</h3>
           
           <div class="form-group">
             <label>Mevcut Parola</label>
-            <!-- Kullanıcı buraya kendi giriş kodunu (ör. 123456) yazacak -->
             <input type="text" id="secretPass" placeholder="Giriş kodunuz..." autocomplete="off" />
           </div>
 
-          <!-- Sahte Yeni Parola Alanı -->
           <div class="form-group">
             <label>Yeni Parola</label>
             <input type="password" placeholder="••••••••" />
           </div>
 
-          <button class="btn-primary" onclick="checkSecret()">Doğrula ve Giriş Yap</button>
+          <!-- Buton adı sadece "Doğrula" olarak değiştirildi -->
+          <button class="btn-primary" onclick="checkSecret()">Doğrula</button>
+          
           <div id="secretError" class="error-msg">Geçersiz kod!</div>
         </div>
       </div>
@@ -341,7 +343,7 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- JAVASCRIPT (KURS SİTESİ VE GİZLİ GEÇİT)    -->
+  <!-- JAVASCRIPT -->
   <!-- ========================================== -->
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -397,7 +399,6 @@
     let activeReceiver = null;
     let messagesChannel = null;
 
-    // Bu fonksiyonu HTML'den çağırabilmek için window'a atıyoruz
     window.startMessenger = (userData) => {
       me = userData;
       
