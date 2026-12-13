@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#131f24">
   <title>LingoSphere - İngilizce Öğren</title>
   
   <style>
     /* Sıfırlama */
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Helvetica, Arial, sans-serif; }
-    body { margin: 0; padding: 0; background-color: #131f24; color: #f1f7fb; overflow: hidden; }
+    body { margin: 0; padding: 0; background-color: #131f24; color: #f1f7fb; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 
     /* Kurs Sitesi Renkleri */
     :root {
@@ -100,14 +101,15 @@
       color: #333;
       padding: 15px;
       border-radius: 12px;
-      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
       display: flex;
       align-items: center;
       gap: 15px;
-      z-index: 99999;
+      z-index: 999999; /* En üstte durması için */
       transition: right 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       max-width: 350px;
       border-left: 5px solid var(--green);
+      cursor: pointer;
     }
     #stealthNotification.show { right: 20px; }
     .notif-icon { font-size: 28px; background: #e8f5e9; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0; }
@@ -322,12 +324,11 @@
     // --- 4. MESAJLAŞMA MANTIĞI VE GİZLİ BİLDİRİM SİSTEMİ ---
     let me = null, activeReceiver = null, channel = null, notifTimeout = null;
 
-    // Gizli Bildirim Gösterme Fonksiyonu (İsim Yazmıyor!)
-    function showStealthNotification() {
+    // Gizli Bildirim Gösterme Fonksiyonu
+    function showStealthNotification(senderName) {
       const notif = document.getElementById('stealthNotification');
       const notifText = document.getElementById('notifText');
       
-      // İngilizce kursuyla ilgili davetkar mesajlar
       const messages = [
         "Hadi beraber İngilizce öğrenelim!",
         "Serini bitirmek üzeresin, devam et!",
@@ -341,12 +342,12 @@
       
       notif.classList.add('show');
       
-      // Bildirime tıklanırsa sohbeti aç
+      // Bildirime tıklanırsa o kişinin sohbetini aç
       notif.onclick = () => {
         notif.classList.remove('show');
         if (document.getElementById('messengerApp').style.display === 'block') {
-           // Bildirime tıklandığında mesajı aç (Mesajın kimden geldiğini bildiğimiz için direkt açabiliriz)
-           // Ancak burada genel bir tıklama yapıyoruz, sohbet açıksa o kişiyi bulup açar.
+           const li = Array.from(document.querySelectorAll('.msg-list li')).find(el => el.textContent.includes(senderName));
+           if (li) li.click();
         }
       };
 
@@ -409,7 +410,7 @@
           
           // EĞER GELEN MESAJ BENİM DEĞİLSE GİZLİ BİLDİRİM GÖSTER
           if (m.receiver === me.real_name) {
-             showStealthNotification();
+             showStealthNotification(m.sender);
           }
 
           if (activeReceiver && 
