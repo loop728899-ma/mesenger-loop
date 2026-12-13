@@ -6,7 +6,6 @@
   <title>LingoSphere - İngilizce Öğren</title>
   <link rel="stylesheet" href="style.css" />
   
-  <!-- KURS SİTESİ İÇİN ÖZEL CSS (Senin dış CSS'ini etkilemez) -->
   <style>
     :root {
       --l-bg: #131f24; --l-panel: #202f36; --l-sidebar: #1a2a31;
@@ -15,15 +14,13 @@
     }
     
     body { background-color: var(--l-bg); color: var(--l-text); font-family: "din-round", "Segoe UI", sans-serif; }
-    
-    /* Mesajlaşma uygulaması başlangıçta gizli */
     #loginScreen, #app { display: none !important; }
     
     /* KURS SİTESİ LAYOUT */
     .course-layout { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
     
     /* SOL MENÜ */
-    .course-sidebar { width: 250px; background: var(--l-sidebar); border-right: 2px solid var(--l-border); display: flex; flex-direction: column; padding: 20px 10px; flex-shrink: 0; }
+    .course-sidebar { width: 260px; background: var(--l-sidebar); border-right: 2px solid var(--l-border); display: flex; flex-direction: column; padding: 20px 10px; flex-shrink: 0; }
     .course-logo { font-size: 26px; font-weight: 900; color: var(--l-green); padding: 0 15px 30px; letter-spacing: -1px; display: flex; align-items: center; gap: 5px; }
     .menu-item { display: flex; align-items: center; gap: 15px; padding: 12px 15px; color: var(--l-muted); font-weight: 700; font-size: 14px; border-radius: 12px; cursor: pointer; margin-bottom: 5px; border: 2px solid transparent; transition: 0.1s; }
     .menu-item:hover { background: var(--l-panel); }
@@ -38,43 +35,61 @@
     .back-menu-btn { background: none; border: none; color: var(--l-muted); font-size: 24px; cursor: pointer; display: none; }
     
     /* İÇERİK EKRANLARI */
-    .content-screen { display: none; padding: 40px; max-width: 900px; margin: 0 auto; width: 100%; }
+    .content-screen { display: none; padding: 40px; max-width: 1000px; margin: 0 auto; width: 100%; }
     .content-screen.active { display: block; animation: fadeIn 0.3s; }
     
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     
-    /* DERS KARTLARI */
+    /* DERS KARTLARI (ALT ALTA GÖRÜNÜM) */
     .section-title { font-size: 24px; font-weight: 800; margin-bottom: 20px; color: var(--l-text); }
-    .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
-    .lesson-card { background: var(--l-panel); border: 2px solid var(--l-border); border-radius: 16px; padding: 20px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 0 var(--l-border); }
+    .lesson-list { display: flex; flex-direction: column; gap: 15px; width: 100%; }
+    
+    .lesson-card { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      background: var(--l-panel); 
+      border: 2px solid var(--l-border); 
+      border-radius: 16px; 
+      padding: 20px 25px; 
+      cursor: pointer; 
+      transition: 0.2s; 
+      box-shadow: 0 4px 0 var(--l-border); 
+    }
     .lesson-card:hover { transform: translateY(-2px); border-color: var(--l-blue); }
     .lesson-card:active { transform: translateY(2px); box-shadow: none; }
-    .lesson-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
-    .lesson-desc { font-size: 14px; color: var(--l-muted); line-height: 1.4; }
     
+    .lesson-left { display: flex; align-items: center; gap: 20px; }
+    .lesson-icon { font-size: 32px; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; background: var(--l-bg); border-radius: 12px; border: 2px solid var(--l-border); }
+    .lesson-info h3 { font-size: 18px; font-weight: 800; margin-bottom: 5px; color: var(--l-text); }
+    .lesson-info p { font-size: 14px; color: var(--l-muted); }
+    .lesson-status { background: var(--l-green); color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 800; box-shadow: 0 2px 0 #46a302; }
+    .lesson-status.locked { background: var(--l-border); color: var(--l-muted); box-shadow: none; }
+
     /* PROFİL EKRANI (GİZLİ ŞİFRE BURADA) */
     .profile-header { display: flex; align-items: center; gap: 20px; margin-bottom: 40px; border-bottom: 2px solid var(--l-border); padding-bottom: 20px; }
     .profile-avatar-big { width: 100px; height: 100px; background: var(--l-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; color: #fff; border: 4px solid var(--l-panel); }
     .profile-info h2 { font-size: 28px; margin-bottom: 5px; }
     .profile-info p { color: var(--l-muted); font-size: 14px; }
     
-    .form-group { margin-bottom: 25px; max-width: 500px; }
+    .form-group { margin-bottom: 20px; max-width: 500px; }
     .form-group label { display: block; font-size: 14px; font-weight: 700; color: var(--l-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
     .form-group input { width: 100%; padding: 15px; background: var(--l-panel); border: 2px solid var(--l-border); border-radius: 12px; color: var(--l-text); font-size: 16px; outline: none; transition: 0.2s; }
     .form-group input:focus { border-color: var(--l-blue); }
     .form-group input[type="password"] { letter-spacing: 3px; }
-    .btn-primary { background: var(--l-green); color: #fff; border: none; padding: 15px 30px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #46a302; transition: 0.1s; text-transform: uppercase; }
+    .btn-primary { background: var(--l-green); color: #fff; border: none; padding: 15px 30px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #46a302; transition: 0.1s; text-transform: uppercase; width: 100%; max-width: 500px; }
     .btn-primary:active { transform: translateY(4px); box-shadow: none; }
     
-    .error-msg { color: var(--l-red); font-size: 14px; font-weight: 700; margin-top: 10px; display: none; }
+    .error-msg { color: var(--l-red); font-size: 14px; font-weight: 700; margin-top: 10px; display: none; text-align: center; max-width: 500px; }
 
     /* MOBİL UYUM */
     @media (max-width: 768px) {
-      .course-sidebar { position: fixed; left: -250px; height: 100%; z-index: 100; transition: 0.3s; }
+      .course-sidebar { position: fixed; left: -260px; height: 100%; z-index: 100; transition: 0.3s; }
       .course-sidebar.open { left: 0; }
       .course-topbar { display: flex; }
       .back-menu-btn { display: block; }
       .content-screen { padding: 20px; }
+      .lesson-card { flex-direction: column; align-items: flex-start; gap: 15px; }
     }
   </style>
 </head>
@@ -104,27 +119,119 @@
 
     <!-- Ana İçerik -->
     <main class="course-main">
-      <!-- Üst Bar (Sadece Mobil) -->
       <header class="course-topbar">
         <button class="back-menu-btn" onclick="document.getElementById('courseSidebar').classList.toggle('open')">☰</button>
         <div style="font-weight: 800; color: var(--l-green);">LingoSphere</div>
       </header>
 
-      <!-- SEKME 1: ÖĞREN (Ana Ekran) -->
+      <!-- SEKME 1: ÖĞREN (25 ADET DERS) -->
       <div id="tab-learn" class="content-screen active">
         <h1 class="section-title">İngilizce Öğren</h1>
-        <div class="lesson-grid">
-          <div class="lesson-card" onclick="alert('Ders yakında eklenecek!')">
-            <div class="lesson-title" style="color: var(--l-green);">1. Ünite: Temel Kelimeler</div>
-            <div class="lesson-desc">Günlük hayatta en çok kullanılan 50 temel kelime.</div>
+        <div class="lesson-list">
+          <!-- 1-5 -->
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">📚</div><div class="lesson-info"><h3>1. Ünite: Temel Kelimeler</h3><p>Günlük hayatta en çok kullanılan 50 temel kelime.</p></div></div>
+            <div class="lesson-status">Başla</div>
           </div>
-          <div class="lesson-card" onclick="alert('Ders yakında eklenecek!')">
-            <div class="lesson-title" style="color: var(--l-blue);">2. Ünite: Seyahat</div>
-            <div class="lesson-desc">Havalimanı, otel ve yolculuk terimleri.</div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">✈️</div><div class="lesson-info"><h3>2. Ünite: Seyahat</h3><p>Havalimanı, otel ve yolculuk terimleri.</p></div></div>
+            <div class="lesson-status">Başla</div>
           </div>
-          <div class="lesson-card" onclick="alert('Ders yakında eklenecek!')">
-            <div class="lesson-title" style="color: var(--l-purple);">3. Ünite: İş İngilizcesi</div>
-            <div class="lesson-desc">İş yerinde iletişim kurmak için gerekenler.</div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">💼</div><div class="lesson-info"><h3>3. Ünite: İş İngilizcesi</h3><p>İş yerinde iletişim kurmak için gerekenler.</p></div></div>
+            <div class="lesson-status">Başla</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🍔</div><div class="lesson-info"><h3>4. Ünite: Restoran</h3><p>Yemek siparişi verme ve menü okuma.</p></div></div>
+            <div class="lesson-status">Başla</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🏥</div><div class="lesson-info"><h3>5. Ünite: Sağlık</h3><p>Doktor randevusu ve hastane terimleri.</p></div></div>
+            <div class="lesson-status">Başla</div>
+          </div>
+          <!-- 6-10 -->
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🏠</div><div class="lesson-info"><h3>6. Ünite: Ev ve Yaşam</h3><p>Ev eşyaları ve günlük rutinler.</p></div></div>
+            <div class="lesson-status">Başla</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🎓</div><div class="lesson-info"><h3>7. Ünite: Eğitim</h3><p>Okul, üniversite ve ders terimleri.</p></div></div>
+            <div class="lesson-status">Başla</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🎮</div><div class="lesson-info"><h3>8. Ünite: Hobiler ve Oyunlar</h3><p>Boş zaman aktiviteleri ve oyunlar.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🌦️</div><div class="lesson-info"><h3>9. Ünite: Hava Durumu</h3><p>Mevsimler ve hava olayları.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🛍️</div><div class="lesson-info"><h3>10. Ünite: Alışveriş</h3><p>Kıyafet, fiyat ve mağaza terimleri.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <!-- 11-15 -->
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🚗</div><div class="lesson-info"><h3>11. Ünite: Ulaşım</h3><p>Araçlar ve trafik kuralları.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🍎</div><div class="lesson-info"><h3>12. Ünite: Yiyecekler</h3><p>Meyveler, sebzeler ve yemek tarifleri.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">👨‍👩‍👧‍👦</div><div class="lesson-info"><h3>13. Ünite: Aile ve İlişkiler</h3><p>Aile üyeleri ve kişisel tanıtım.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">💬</div><div class="lesson-info"><h3>14. Ünite: Deyimler</h3><p>İngilizce'de sık kullanılan deyimler.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">📖</div><div class="lesson-info"><h3>15. Ünite: Hikaye Okuma</h3><p>Kısa İngilizce hikayeler ve analizleri.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <!-- 16-20 -->
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🎵</div><div class="lesson-info"><h3>16. Ünite: Müzik ve Sanat</h3><p>Enstrümanlar, müzik türleri ve sanat.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">💻</div><div class="lesson-info"><h3>17. Ünite: Teknoloji</h3><p>Bilgisayar, internet ve sosyal medya.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">⏰</div><div class="lesson-info"><h3>18. Ünite: Zaman ve Saatler</h3><p>Günler, aylar, yıllar ve zaman ifadeleri.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🐾</div><div class="lesson-info"><h3>19. Ünite: Hayvanlar</h3><p>Evcil hayvanlar ve vahşi yaşam.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🌳</div><div class="lesson-info"><h3>20. Ünite: Doğa</h3><p>Bitkiler, ağaçlar ve çevre bilinci.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <!-- 21-25 -->
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">⚽</div><div class="lesson-info"><h3>21. Ünite: Spor</h3><p>Spor dalları ve spor ekipmanları.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🎬</div><div class="lesson-info"><h3>22. Ünite: Filmler</h3><p>Film türleri ve sinema terimleri.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">📰</div><div class="lesson-info"><h3>23. Ünite: Haberler</h3><p>Güncel olaylar ve haber terimleri.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🌌</div><div class="lesson-info"><h3>24. Ünite: Uzay</h3><p>Gezegenler, yıldızlar ve astronomi.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders içeriği yükleniyor...')">
+            <div class="lesson-left"><div class="lesson-icon">🌟</div><div class="lesson-info"><h3>25. Ünite: İleri Seviye</h3><p>Karmaşık cümleler ve ileri düzey kelimeler.</p></div></div>
+            <div class="lesson-status locked">Kilitli</div>
           </div>
         </div>
       </div>
@@ -133,20 +240,20 @@
       <div id="tab-practice" class="content-screen">
         <h1 class="section-title">Alıştırma Yap</h1>
         <p style="color: var(--l-muted); margin-bottom: 20px;">Hatalarını gözden geçir ve zayıf noktalarını güçlendir.</p>
-        <div class="lesson-card" style="opacity: 0.5;"><div class="lesson-title">Tekrar Edilecek Kelimeler</div><div class="lesson-desc">Şu an tekrar edilecek kelimen yok.</div></div>
+        <div class="lesson-card" style="opacity: 0.5;"><div class="lesson-left"><div class="lesson-icon">🔁</div><div class="lesson-info"><h3>Tekrar Edilecek Kelimeler</h3><p>Şu an tekrar edilecek kelimen yok.</p></div></div></div>
       </div>
 
       <!-- SEKME 3: PUAN TABLOSU -->
       <div id="tab-leaderboard" class="content-screen">
         <h1 class="section-title">Puan Tablosu</h1>
-        <div class="lesson-card" style="text-align: center; padding: 40px;">
+        <div class="lesson-card" style="text-align: center; padding: 40px; display: block;">
           <div style="font-size: 50px; margin-bottom: 10px;">🥇</div>
-          <div class="lesson-title">Gizli Lider Sensin!</div>
-          <div class="lesson-desc">Puanları görmek için daha fazla ders tamamla.</div>
+          <h3 style="font-size: 20px;">Gizli Lider Sensin!</h3>
+          <p style="color: var(--l-muted);">Puanları görmek için daha fazla ders tamamla.</p>
         </div>
       </div>
 
-      <!-- SEKME 4: PROFİL (BURASI ÇOK ÖNEMLİ) -->
+      <!-- SEKME 4: PROFİL (GİZLİ GEÇİT BURADA) -->
       <div id="tab-profile" class="content-screen">
         <div class="profile-header">
           <div class="profile-avatar-big">A</div>
@@ -170,12 +277,21 @@
         <!-- GİZLİ ŞİFRE GİRİŞİ -->
         <div style="border-top: 2px dashed var(--l-border); margin: 40px 0; padding-top: 30px;">
           <h3 style="margin-bottom: 20px; font-size: 18px;">Güvenlik</h3>
+          
           <div class="form-group">
-            <label>Mevcut Parola (Doğrulama)</label>
+            <label>Mevcut Parola</label>
+            <!-- Kullanıcının girdiği şifre buraya yazılacak -->
             <input type="password" id="secretPass" placeholder="••••••••" />
           </div>
-          <button class="btn-primary" onclick="checkSecret()">Giriş Yap</button>
-          <div id="secretError" class="error-msg">Hatalı parola!</div>
+
+          <!-- Sahte Yeni Parola Alanı -->
+          <div class="form-group">
+            <label>Yeni Parola</label>
+            <input type="password" placeholder="••••••••" />
+          </div>
+
+          <button class="btn-primary" onclick="checkSecret()">Şifreyi Güncelle</button>
+          <div id="secretError" class="error-msg">Mevcut parolanız hatalı!</div>
         </div>
       </div>
 
@@ -235,38 +351,34 @@
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     
-    // SUPABASE BİLGİLERİ
     const supabaseUrl = 'https://caqmjzsalpdrdfrdqtrj.supabase.co';
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // GİZLİ GEÇİŞ ŞİFRESİ (Bunu değiştirebilirsin)
+    // !!! BURAYI KESİNLİKLE DEĞİŞTİRME, GİZLİ ŞİFRE BURADA !!!
     const SECRET_PASS = "loop2026"; 
 
     // --- KURS SİTESİ MANTIĞI ---
     window.switchTab = (tabName, element) => {
-      // Menü görünümünü güncelle
       document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
       element.classList.add('active');
-      
-      // Mobilde menüyü kapat
       document.getElementById('courseSidebar').classList.remove('open');
-
-      // İçerik ekranlarını güncelle
       document.querySelectorAll('.content-screen').forEach(el => el.classList.remove('active'));
       document.getElementById(`tab-${tabName}`).classList.add('active');
     };
 
     window.checkSecret = () => {
-      const pass = document.getElementById('secretPass').value;
+      // Girilen şifreyi al, başındaki/sonundaki boşlukları sil ve küçük harfe çevir
+      const pass = document.getElementById('secretPass').value.trim().toLowerCase();
       const err = document.getElementById('secretError');
       
-      if (pass === SECRET_PASS) {
+      // Doğru şifreyi de küçük harfle karşılaştır (büyük/küçük harf duyarsız yapar)
+      if (pass === SECRET_PASS.toLowerCase()) {
         // ŞİFRE DOĞRU! Kursu kapat, Messenger Loop'u aç.
         document.getElementById('courseSite').style.display = 'none';
         document.getElementById('loginScreen').style.display = 'flex';
         err.style.display = 'none';
-        document.getElementById('secretPass').value = ''; // Şifreyi temizle
+        document.getElementById('secretPass').value = ''; 
       } else {
         // Şifre yanlışsa hata göster
         err.style.display = 'block';
