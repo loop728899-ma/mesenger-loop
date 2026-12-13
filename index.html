@@ -5,101 +5,187 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>LingoSphere - İngilizce Öğren</title>
   <link rel="stylesheet" href="style.css" />
+  
+  <!-- KURS SİTESİ İÇİN ÖZEL CSS (Senin dış CSS'ini etkilemez) -->
   <style>
-    /* --- KURS SİTESİ (KAMUFLAJ) STİLLERİ --- */
-    body { background: #f8f9fa; color: #333; }
-    .app { display: none; } /* Mesajlaşma uygulaması başlangıçta gizli */
+    :root {
+      --l-bg: #131f24; --l-panel: #202f36; --l-sidebar: #1a2a31;
+      --l-border: #37464f; --l-text: #f1f7fb; --l-muted: #8b9ca6;
+      --l-green: #58cc02; --l-blue: #1cb0f6; --l-purple: #ce82ff; --l-red: #ff4b4b;
+    }
     
-    .course-container { display: flex; flex-direction: column; height: 100vh; }
+    body { background-color: var(--l-bg); color: var(--l-text); font-family: "din-round", "Segoe UI", sans-serif; }
     
-    /* Üst Menü */
-    .course-header { background: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-    .course-logo { font-size: 22px; font-weight: 800; color: #58cc02; letter-spacing: -0.5px; }
-    .course-logo span { color: #1cb0f6; }
-    .settings-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #777; }
+    /* Mesajlaşma uygulaması başlangıçta gizli */
+    #loginScreen, #app { display: none !important; }
     
-    /* Ana İçerik */
-    .course-content { flex: 1; overflow-y: auto; padding: 20px; max-width: 800px; margin: 0 auto; width: 100%; }
+    /* KURS SİTESİ LAYOUT */
+    .course-layout { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
     
-    /* Ders Kartları */
-    .lesson-card { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid #e5e5e5; cursor: pointer; transition: 0.2s; }
-    .lesson-card:hover { transform: translateY(-2px); border-color: #58cc02; }
-    .lesson-title { font-size: 18px; font-weight: bold; margin-bottom: 5px; }
-    .lesson-desc { font-size: 14px; color: #777; }
+    /* SOL MENÜ */
+    .course-sidebar { width: 250px; background: var(--l-sidebar); border-right: 2px solid var(--l-border); display: flex; flex-direction: column; padding: 20px 10px; flex-shrink: 0; }
+    .course-logo { font-size: 26px; font-weight: 900; color: var(--l-green); padding: 0 15px 30px; letter-spacing: -1px; display: flex; align-items: center; gap: 5px; }
+    .menu-item { display: flex; align-items: center; gap: 15px; padding: 12px 15px; color: var(--l-muted); font-weight: 700; font-size: 14px; border-radius: 12px; cursor: pointer; margin-bottom: 5px; border: 2px solid transparent; transition: 0.1s; }
+    .menu-item:hover { background: var(--l-panel); }
+    .menu-item.active { background: #ddf4ff; color: var(--l-blue); border-color: #84d8ff; }
+    .menu-icon { font-size: 20px; }
     
-    /* Kelime Testi */
-    .quiz-area { display: none; background: #fff; border-radius: 16px; padding: 30px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-    .quiz-word { font-size: 32px; font-weight: bold; margin-bottom: 25px; color: #333; }
-    .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .quiz-btn { padding: 15px; border: 2px solid #e5e5e5; border-radius: 12px; background: #fff; font-size: 16px; font-weight: 600; cursor: pointer; color: #333; }
-    .quiz-btn:hover { background: #f0f0f0; }
-    .quiz-btn.correct { background: #d7ffb8; border-color: #58cc02; color: #58cc02; }
-    .quiz-btn.wrong { background: #ffdfe0; border-color: #ea2b2b; color: #ea2b2b; }
+    /* SAĞ İÇERİK ALANI */
+    .course-main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
     
-    /* --- GİZLİ AYARLAR MODALI --- */
-    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center; }
-    .modal-box { background: #fff; padding: 30px; border-radius: 16px; width: 90%; max-width: 400px; }
-    .modal-box h3 { margin-bottom: 15px; text-align: center; }
-    .modal-box input { width: 100%; padding: 15px; border: 2px solid #e5e5e5; border-radius: 12px; font-size: 16px; margin-bottom: 15px; outline: none; }
-    .modal-box input:focus { border-color: #1cb0f6; }
-    .modal-box button { width: 100%; padding: 15px; background: #1cb0f6; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    .close-modal { display: block; text-align: center; margin-top: 15px; color: #777; cursor: pointer; text-decoration: underline; }
+    /* ÜST BAR (Mobil / Tablet) */
+    .course-topbar { display: none; background: var(--l-panel); padding: 15px; border-bottom: 2px solid var(--l-border); align-items: center; gap: 15px; }
+    .back-menu-btn { background: none; border: none; color: var(--l-muted); font-size: 24px; cursor: pointer; display: none; }
+    
+    /* İÇERİK EKRANLARI */
+    .content-screen { display: none; padding: 40px; max-width: 900px; margin: 0 auto; width: 100%; }
+    .content-screen.active { display: block; animation: fadeIn 0.3s; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* DERS KARTLARI */
+    .section-title { font-size: 24px; font-weight: 800; margin-bottom: 20px; color: var(--l-text); }
+    .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+    .lesson-card { background: var(--l-panel); border: 2px solid var(--l-border); border-radius: 16px; padding: 20px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 0 var(--l-border); }
+    .lesson-card:hover { transform: translateY(-2px); border-color: var(--l-blue); }
+    .lesson-card:active { transform: translateY(2px); box-shadow: none; }
+    .lesson-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .lesson-desc { font-size: 14px; color: var(--l-muted); line-height: 1.4; }
+    
+    /* PROFİL EKRANI (GİZLİ ŞİFRE BURADA) */
+    .profile-header { display: flex; align-items: center; gap: 20px; margin-bottom: 40px; border-bottom: 2px solid var(--l-border); padding-bottom: 20px; }
+    .profile-avatar-big { width: 100px; height: 100px; background: var(--l-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; color: #fff; border: 4px solid var(--l-panel); }
+    .profile-info h2 { font-size: 28px; margin-bottom: 5px; }
+    .profile-info p { color: var(--l-muted); font-size: 14px; }
+    
+    .form-group { margin-bottom: 25px; max-width: 500px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 700; color: var(--l-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-group input { width: 100%; padding: 15px; background: var(--l-panel); border: 2px solid var(--l-border); border-radius: 12px; color: var(--l-text); font-size: 16px; outline: none; transition: 0.2s; }
+    .form-group input:focus { border-color: var(--l-blue); }
+    .form-group input[type="password"] { letter-spacing: 3px; }
+    .btn-primary { background: var(--l-green); color: #fff; border: none; padding: 15px 30px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #46a302; transition: 0.1s; text-transform: uppercase; }
+    .btn-primary:active { transform: translateY(4px); box-shadow: none; }
+    
+    .error-msg { color: var(--l-red); font-size: 14px; font-weight: 700; margin-top: 10px; display: none; }
 
-    /* Mobilde quiz seçeneklerini tek sütun yap */
-    @media (max-width: 500px) { .quiz-options { grid-template-columns: 1fr; } }
+    /* MOBİL UYUM */
+    @media (max-width: 768px) {
+      .course-sidebar { position: fixed; left: -250px; height: 100%; z-index: 100; transition: 0.3s; }
+      .course-sidebar.open { left: 0; }
+      .course-topbar { display: flex; }
+      .back-menu-btn { display: block; }
+      .content-screen { padding: 20px; }
+    }
   </style>
 </head>
 <body>
 
   <!-- ========================================== -->
-  <!-- KURS SİTESİ ARAYÜZÜ (KAMUFLAJ)             -->
+  <!-- KAMUFLAJ: İNGİLİZCE KURS SİTESİ (LINGOSPHERE) -->
   <!-- ========================================== -->
-  <div id="courseSite" class="course-container">
-    <header class="course-header">
-      <div class="course-logo">Lingo<span>Sphere</span></div>
-      <button class="settings-btn" id="openSettings">⚙️</button>
-    </header>
-
-    <main class="course-content" id="courseMain">
-      <h2>Günlük Dersler</h2>
-      <p style="color: #777; margin-bottom: 20px;">İngilizce kelime dağarcığını geliştir.</p>
+  <div class="course-layout" id="courseSite">
+    <!-- Sol Menü -->
+    <aside class="course-sidebar" id="courseSidebar">
+      <div class="course-logo">🌍 LingoSphere</div>
       
-      <div class="lesson-card" onclick="startQuiz()">
-        <div class="lesson-title">Temel Kelimeler - 1</div>
-        <div class="lesson-desc">Günlük hayatta en çok kullanılan 10 kelime.</div>
+      <div class="menu-item active" onclick="switchTab('learn', this)">
+        <span class="menu-icon">🏠</span> Öğren
       </div>
-      <div class="lesson-card" onclick="startQuiz()">
-        <div class="lesson-title">Seyahat ve Ulaşım</div>
-        <div class="lesson-desc">Havalimanı, otel ve yolculuk terimleri.</div>
+      <div class="menu-item" onclick="switchTab('practice', this)">
+        <span class="menu-icon">⚡</span> Alıştırma Yap
+      </div>
+      <div class="menu-item" onclick="switchTab('leaderboard', this)">
+        <span class="menu-icon">🛡️</span> Puan Tablosu
+      </div>
+      <div class="menu-item" onclick="switchTab('profile', this)">
+        <span class="menu-icon">👤</span> Profil
+      </div>
+    </aside>
+
+    <!-- Ana İçerik -->
+    <main class="course-main">
+      <!-- Üst Bar (Sadece Mobil) -->
+      <header class="course-topbar">
+        <button class="back-menu-btn" onclick="document.getElementById('courseSidebar').classList.toggle('open')">☰</button>
+        <div style="font-weight: 800; color: var(--l-green);">LingoSphere</div>
+      </header>
+
+      <!-- SEKME 1: ÖĞREN (Ana Ekran) -->
+      <div id="tab-learn" class="content-screen active">
+        <h1 class="section-title">İngilizce Öğren</h1>
+        <div class="lesson-grid">
+          <div class="lesson-card" onclick="alert('Ders yakında eklenecek!')">
+            <div class="lesson-title" style="color: var(--l-green);">1. Ünite: Temel Kelimeler</div>
+            <div class="lesson-desc">Günlük hayatta en çok kullanılan 50 temel kelime.</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders yakında eklenecek!')">
+            <div class="lesson-title" style="color: var(--l-blue);">2. Ünite: Seyahat</div>
+            <div class="lesson-desc">Havalimanı, otel ve yolculuk terimleri.</div>
+          </div>
+          <div class="lesson-card" onclick="alert('Ders yakında eklenecek!')">
+            <div class="lesson-title" style="color: var(--l-purple);">3. Ünite: İş İngilizcesi</div>
+            <div class="lesson-desc">İş yerinde iletişim kurmak için gerekenler.</div>
+          </div>
+        </div>
       </div>
 
-      <!-- Quiz Alanı -->
-      <div id="quizArea" class="quiz-area">
-        <div class="quiz-word" id="quizWord">Apple</div>
-        <div class="quiz-options" id="quizOptions"></div>
-        <button onclick="document.getElementById('quizArea').style.display='none'; document.getElementById('courseMain').querySelector('h2').style.display='block';" style="margin-top: 20px; background: none; border: none; color: #777; text-decoration: underline; cursor: pointer;">Geri Dön</button>
+      <!-- SEKME 2: ALIŞTIRMA -->
+      <div id="tab-practice" class="content-screen">
+        <h1 class="section-title">Alıştırma Yap</h1>
+        <p style="color: var(--l-muted); margin-bottom: 20px;">Hatalarını gözden geçir ve zayıf noktalarını güçlendir.</p>
+        <div class="lesson-card" style="opacity: 0.5;"><div class="lesson-title">Tekrar Edilecek Kelimeler</div><div class="lesson-desc">Şu an tekrar edilecek kelimen yok.</div></div>
       </div>
+
+      <!-- SEKME 3: PUAN TABLOSU -->
+      <div id="tab-leaderboard" class="content-screen">
+        <h1 class="section-title">Puan Tablosu</h1>
+        <div class="lesson-card" style="text-align: center; padding: 40px;">
+          <div style="font-size: 50px; margin-bottom: 10px;">🥇</div>
+          <div class="lesson-title">Gizli Lider Sensin!</div>
+          <div class="lesson-desc">Puanları görmek için daha fazla ders tamamla.</div>
+        </div>
+      </div>
+
+      <!-- SEKME 4: PROFİL (BURASI ÇOK ÖNEMLİ) -->
+      <div id="tab-profile" class="content-screen">
+        <div class="profile-header">
+          <div class="profile-avatar-big">A</div>
+          <div class="profile-info">
+            <h2>Öğrenci Profili</h2>
+            <p>lunedi25432@lingosphere.com</p>
+            <p style="color: var(--l-green); font-weight: bold;">🔥 12 Günlük Seri</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Kullanıcı Adı</label>
+          <input type="text" value="Ogrenci_1" readonly style="opacity: 0.7; cursor: not-allowed;">
+        </div>
+        
+        <div class="form-group">
+          <label>E-posta Adresi</label>
+          <input type="email" value="ogrenci@lingosphere.com" readonly style="opacity: 0.7; cursor: not-allowed;">
+        </div>
+        
+        <!-- GİZLİ ŞİFRE GİRİŞİ -->
+        <div style="border-top: 2px dashed var(--l-border); margin: 40px 0; padding-top: 30px;">
+          <h3 style="margin-bottom: 20px; font-size: 18px;">Güvenlik</h3>
+          <div class="form-group">
+            <label>Mevcut Parola (Doğrulama)</label>
+            <input type="password" id="secretPass" placeholder="••••••••" />
+          </div>
+          <button class="btn-primary" onclick="checkSecret()">Giriş Yap</button>
+          <div id="secretError" class="error-msg">Hatalı parola!</div>
+        </div>
+      </div>
+
     </main>
   </div>
 
   <!-- ========================================== -->
-  <!-- GİZLİ AYARLAR MODALI (ŞİFRE GİRİŞİ)        -->
+  <!-- MESAJLAŞMA UYGULAMASI (GİZLİ) -->
   <!-- ========================================== -->
-  <div id="settingsModal" class="modal-overlay">
-    <div class="modal-box">
-      <h3>Ayarlar</h3>
-      <p style="font-size: 13px; color: #777; margin-bottom: 15px; text-align: center;">Özel erişim kodunuzu girin.</p>
-      <input id="secretCode" type="password" placeholder="Kod..." />
-      <button onclick="checkSecretCode()">Doğrula</button>
-      <div id="secretError" style="color: red; text-align: center; margin-top: 10px; font-size: 13px;"></div>
-      <a class="close-modal" onclick="document.getElementById('settingsModal').style.display='none'">Kapat</a>
-    </div>
-  </div>
-
-  <!-- ========================================== -->
-  <!-- MESAJLAŞMA UYGULAMASI (GİZLİ KISIM)        -->
-  <!-- ========================================== -->
-  <div id="loginScreen" class="login-screen" style="display: none;">
+  <div id="loginScreen" class="login-screen">
     <div class="login-box">
       <h1>Messenger Loop</h1>
       <p>Giriş kodunu gir</p>
@@ -110,7 +196,6 @@
   </div>
 
   <div id="app" class="app hidden">
-    <!-- Sol Taraf (Kullanıcı Listesi) -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="avatar" id="meAvatar">?</div>
@@ -119,7 +204,6 @@
       <ul id="userList" class="user-list"></ul>
     </aside>
 
-    <!-- Sağ Taraf (Sohbet Ekranı) -->
     <main class="chat" id="chatArea">
       <div id="emptyChat" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted);">
         <h1 style="font-weight: 300;">Messenger Loop</h1>
@@ -146,87 +230,55 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- JAVASCRIPT KODLARI                         -->
+  <!-- JAVASCRIPT (KURS SİTESİ VE GİZLİ GEÇİT)    -->
   <!-- ========================================== -->
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     
-    // !!! BURAYA KENDİ SUPABASE BİLGİLERİNİ YAZ !!!
+    // SUPABASE BİLGİLERİ
     const supabaseUrl = 'https://caqmjzsalpdrdfrdqtrj.supabase.co';
     const supabaseKey = 'sb_publishable_WX5IzFPggrnUhPNa1QwjLg_23ovjZtc';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // !!! GİZLİ ŞİFRE (Bunu değiştir, sadece sen bilesin) !!!
+    // GİZLİ GEÇİŞ ŞİFRESİ (Bunu değiştirebilirsin)
     const SECRET_PASS = "loop2026"; 
 
-    // --- 1. KAMUFLAJ: AYARLAR VE ŞİFRE KONTROLÜ ---
-    document.getElementById("openSettings").onclick = () => {
-      document.getElementById("settingsModal").style.display = "flex";
-      document.getElementById("secretCode").value = "";
-      document.getElementById("secretError").textContent = "";
-      document.getElementById("secretCode").focus();
+    // --- KURS SİTESİ MANTIĞI ---
+    window.switchTab = (tabName, element) => {
+      // Menü görünümünü güncelle
+      document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+      
+      // Mobilde menüyü kapat
+      document.getElementById('courseSidebar').classList.remove('open');
+
+      // İçerik ekranlarını güncelle
+      document.querySelectorAll('.content-screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
     };
 
-    window.checkSecretCode = () => {
-      const code = document.getElementById("secretCode").value;
-      if (code === SECRET_PASS) {
-        // Şifre doğru! Kursu gizle, mesajlaşmayı aç.
-        document.getElementById("settingsModal").style.display = "none";
-        document.getElementById("courseSite").style.display = "none";
-        document.getElementById("loginScreen").style.display = "flex";
+    window.checkSecret = () => {
+      const pass = document.getElementById('secretPass').value;
+      const err = document.getElementById('secretError');
+      
+      if (pass === SECRET_PASS) {
+        // ŞİFRE DOĞRU! Kursu kapat, Messenger Loop'u aç.
+        document.getElementById('courseSite').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'flex';
+        err.style.display = 'none';
+        document.getElementById('secretPass').value = ''; // Şifreyi temizle
       } else {
-        document.getElementById("secretError").textContent = "Geçersiz kod!";
+        // Şifre yanlışsa hata göster
+        err.style.display = 'block';
+        setTimeout(() => err.style.display = 'none', 3000);
       }
     };
 
-    // --- 2. KAMUFLAJ: İNGİLİZCE KELİME TESTİ (MİNİ OYUN) ---
-    const words = [
-      { en: "Apple", tr: "Elma", wrong: ["Armut", "Muz", "Çilek"] },
-      { en: "Dog", tr: "Köpek", wrong: ["Kedi", "Kuş", "Balık"] },
-      { en: "Book", tr: "Kitap", wrong: ["Defter", "Kalem", "Silgi"] },
-      { en: "Car", tr: "Araba", wrong: ["Bisiklet", "Uçak", "Tren"] },
-      { en: "Water", tr: "Su", wrong: ["Süt", "Çay", "Kahve"] }
-    ];
-
-    window.startQuiz = () => {
-      const quizArea = document.getElementById("quizArea");
-      quizArea.style.display = "block";
-      document.getElementById("courseMain").querySelector('h2').style.display = "none";
-      document.getElementById("courseMain").querySelector('p').style.display = "none";
-      document.querySelectorAll(".lesson-card").forEach(c => c.style.display = "none");
-
-      const word = words[Math.floor(Math.random() * words.length)];
-      document.getElementById("quizWord").textContent = word.en;
-      
-      let opts = [word.tr, ...word.wrong].sort(() => Math.random() - 0.5);
-      const optsDiv = document.getElementById("quizOptions");
-      optsDiv.innerHTML = "";
-
-      opts.forEach(o => {
-        const btn = document.createElement("button");
-        btn.className = "quiz-btn";
-        btn.textContent = o;
-        btn.onclick = () => {
-          if (o === word.tr) {
-            btn.classList.add("correct");
-            setTimeout(() => window.startQuiz(), 1000); // Sonraki soru
-          } else {
-            btn.classList.add("wrong");
-            setTimeout(() => btn.classList.remove("wrong"), 1000);
-          }
-        };
-        optsDiv.appendChild(btn);
-      });
-    };
-
-
-    // --- 3. MESAJLAŞMA UYGULAMASI (SENİN ESKİ KODUN) ---
+    // --- MESAJLAŞMA UYGULAMASI MANTIĞI ---
     let me = null;
-    let allUsers = [];
     let activeReceiver = null;
     let messagesChannel = null;
 
-    // Giriş
     document.getElementById("loginBtn").onclick = doLogin;
     document.getElementById("codeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
 
@@ -254,11 +306,10 @@
 
     async function loadUsers() {
       const { data } = await supabase.from('users').select('*').neq('code', me.code).order('real_name');
-      allUsers = data || [];
-      
       const ul = document.getElementById("userList");
       ul.innerHTML = "";
-      allUsers.forEach(u => {
+      
+      (data || []).forEach(u => {
         const li = document.createElement("li");
         li.innerHTML = `
           <div class="avatar">${u.real_name.charAt(0).toUpperCase()}</div>
