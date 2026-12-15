@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#131f24">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LingoSphere" />
   <title>LingoSphere - İngilizce Öğren</title>
+  <link rel="manifest" href="manifest.json" />
   
   <style>
     /* Sıfırlama */
@@ -105,7 +109,7 @@
       display: flex;
       align-items: center;
       gap: 15px;
-      z-index: 999999; /* En üstte durması için */
+      z-index: 999999;
       transition: right 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       max-width: 350px;
       border-left: 5px solid var(--green);
@@ -324,7 +328,7 @@
     // --- 4. MESAJLAŞMA MANTIĞI VE GİZLİ BİLDİRİM SİSTEMİ ---
     let me = null, activeReceiver = null, channel = null, notifTimeout = null;
 
-    // Gizli Bildirim Gösterme Fonksiyonu
+    // Gizli Bildirim Gösterme Fonksiyonu (5 saniye sonra otomatik kaybolur)
     function showStealthNotification(senderName) {
       const notif = document.getElementById('stealthNotification');
       const notifText = document.getElementById('notifText');
@@ -337,24 +341,23 @@
         "Bugün 10 dakika pratik yapalım mı?"
       ];
       
-      const randomMsg = messages[Math.floor(Math.random() * messages.length)];
-      notifText.textContent = randomMsg;
-      
+      notifText.textContent = messages[Math.floor(Math.random() * messages.length)];
       notif.classList.add('show');
       
-      // Bildirime tıklanırsa o kişinin sohbetini aç
+      if (notifTimeout) { clearTimeout(notifTimeout); notifTimeout = null; }
+      
+      notifTimeout = setTimeout(() => {
+        notif.classList.remove('show');
+      }, 5000);
+
       notif.onclick = () => {
         notif.classList.remove('show');
+        if (notifTimeout) { clearTimeout(notifTimeout); notifTimeout = null; }
         if (document.getElementById('messengerApp').style.display === 'block') {
            const li = Array.from(document.querySelectorAll('.msg-list li')).find(el => el.textContent.includes(senderName));
            if (li) li.click();
         }
       };
-
-      if (notifTimeout) clearTimeout(notifTimeout);
-      notifTimeout = setTimeout(() => {
-        notif.classList.remove('show');
-      }, 5000);
     }
 
     function startMessenger(user) {
@@ -408,7 +411,6 @@
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
           const m = payload.new;
           
-          // EĞER GELEN MESAJ BENİM DEĞİLSE GİZLİ BİLDİRİM GÖSTER
           if (m.receiver === me.real_name) {
              showStealthNotification(m.sender);
           }
@@ -441,7 +443,16 @@
       await supabase.from('messages').insert({ sender: me.real_name, receiver: activeReceiver.real_name, text: text });
     });
 
-    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "&lt;": "<", "&gt;": ">", '"': "&quot;", "'": "&#39;" }[c])); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  </script>
+
+  <!-- PWA Service Worker Kaydı -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
